@@ -1,0 +1,9 @@
+[project]
+name = "homebrew-helper"
+version = "0.1.0"
+description = "Turn homebrew D&D 5e (2014) and 5.5e (2024) items into balanced, table-ready stat blocks."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning:fastapi.testclient", "ignore:Using `httpx`"]

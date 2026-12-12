@@ -1,0 +1,21 @@
+{#- Reusable bits of HTML. Import with: {% import "_macros.html" as m with context %} -#}
+
+{# A game term with a hover/focus tooltip that explains it in plain words. #}
+{% macro term(name, label=None) -%}
+<span class="term" tabindex="0" data-tip="{{ glossary.get(name, '') }}">{{ label or name }}</span>
+{%- endmacro %}
+
+{% macro rarity_class(rarity) -%}
+rarity-{{ (rarity.value if rarity.value is defined else rarity) | lower | replace(' ', '-') }}
+{%- endmacro %}
+
+{% macro select(name, options, current) -%}
+<select name="{{ name }}" id="{{ name }}">
+  {% for opt in options %}
+    {% set val = opt.value if opt.value is defined else opt %}
+    <option value="{{ val }}" {% if val == (current.value if current.value is defined else current) %}selected{% endif %}>
+      {{- val if val else '(none)' -}}
+    </option>
+  {% endfor %}
+</select>
+{%- endmacro %}

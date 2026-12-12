@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}How it works{% endblock %}
+{% block content %}
+<section class="hero narrow">
+  <p class="eyebrow">How it works</p>
+  <h1>A helper, never a gatekeeper.</h1>
+  <p class="lead">Homebrew is creative. The checker gives advice; you make the call.</p>
+
+  <h2 class="section-title">The power score</h2>
+  <p>Every mechanic adds points, and limits take some away. One point is roughly one step of rarity:
+    a +1 weapon scores about 1 (Uncommon), a +2 weapon about 2 (Rare). The total lands in a rarity band,
+    and if that band doesn't match the rarity you picked, the checker tells you why and what to try.</p>
+  <table class="plain-table">
+    <thead><tr><th>Score</th><th>Fits</th><th>Suggested level</th></tr></thead>
+    <tbody>
+      {% set bands = settings.RARITY_BANDS %}
+      {% for low, rarity in bands %}
+        <tr><td>{{ '%g' % low }}{% if not loop.last %} to under {{ '%g' % bands[loop.index][0] }}{% else %}+{% endif %}</td>
+            <td>{{ rarity.value }}</td><td>{{ settings.SUGGESTED_LEVEL[rarity] }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">All point values live in <code>app/balance/settings.py</code>, so they can be tuned after playtesting.</p>
+
+  <h2 class="section-title">What the colors mean</h2>
+  <ul class="legend">
+    <li><span class="light light-green"></span> <strong>Looks balanced</strong>: only tips, or nothing at all.</li>
+    <li><span class="light light-amber"></span> <strong>Worth a second look</strong>: something might be off.</li>
+    <li><span class="light light-red"></span> <strong>Likely unbalanced</strong>, or an error that stops export.</li>
+  </ul>
+
+  <h2 class="section-title">Credits</h2>
+  <p>This app references rules from the System Reference Document 5.1 and 5.2.1 by Wizards of the Coast LLC,
+    available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under the
+    <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.
+    Homebrew Helper is unofficial fan content, not approved or endorsed by Wizards of the Coast.
+    Items you create belong to you.</p>
+</section>
+{% endblock %}

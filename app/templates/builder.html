@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ item.display_name }}{% endblock %}
+{% block main_class %}builder{% endblock %}
+{% block content %}
+
+{#- How the live preview works:
+    The form below has hx-post="/preview". Each time you type (with a short
+    pause) or change a dropdown, HTMX quietly sends the whole form to
+    /preview and swaps the answer into <div id="live">. No page reload,
+    and no JavaScript written by us. Pressing "Save" is a normal form submit. -#}
+<form id="item-form" class="item-form" method="post"
+      action="{{ '/items/%d' % item.id if item.id else '/items' }}"
+      hx-post="/preview" hx-trigger="input delay:350ms, change" hx-target="#live" hx-swap="innerHTML">
+
+  <div class="form-head">
+    <div>
+      <p class="eyebrow">{{ 'Editing' if item.id else 'New item' }}</p>
+      <h1>{{ item.display_name if item.id else 'Build a homebrew item' }}</h1>
+    </div>
+    <div class="form-actions">
+      {% if saved %}<span class="saved-note" role="status">✓ Saved</span>{% endif %}
+      <button type="submit" class="btn">Save item</button>
+    </div>
+  </div>
+
+  <fieldset class="card">
+    <legend>Basics</legend>
+    <div class="edition-toggle" role="radiogroup" aria-label="Rules edition">
+      <span class="label">{{ m.term('Edition', 'Rules edition') }}</span>
+      {% for ed in editions %}
+        <label class="pill">
+          <input type="radio" name="edition" value="{{ ed.value }}" {% if item.edition == ed %}checked{% endif %}>
+          <span>{{ ed.value }} {{ '(5.5e)' if ed.value == '2024' else '(5e)' }}</span>
+        </label>
+      {% endfor %}
+    </div>
+
+    <label class="field wide">
+      <span class="label">Name</span>
+      <input name="name" value="{{ item.name }}" maxlength="60" placeholder="Emberheart Blade" autofocus>
+    </label>
+
+    <div class="row">
+      <label class="field">
+        <span class="label">{{ m.term('Category') }}</span>
+        {{ m.select('category', categories, item.category) }}
+      </label>
+      <label class="field">
+        <span class="label">{{ m.term('Base item') }} <small>(optional)</small></span>
+        <input name="base_item" value="{{ item.base_item }}" placeholder="Longsword">
+      </label>
+      <label class="field">
+        <span class="label">{{ m.term('Rarity') }}</span>
+        {{ m.select('rarity', rarities, item.rarity) }}
+      </label>
+    </div>
+
+    <div class="row checks-row">
+      <label class="check">
+        <input type="checkbox" name="requires_attunement" {% if item.requires_attunement %}checked{% endif %}>
+        Requires {{ m.term('Attunement', 'attunement') }}
+      </label>
+      <label class="field grow attune-by">
+        <span class="label">Attunement by <small>(optional)</small></span>
+        <input name="attunement_by" value="{{ item.attunement_by }}" placeholder="a Paladin">
+      </label>
+    </div>
+    <div class="row checks-row">
+      <label class="check">
+        <input type="checkbox" name="is_consumable" {% if item.is_consumable %}checked{% endif %}>
+        {{ m.term('Consumable') }} (used up)
+      </label>
+      <label class="check">
+        <input type="checkbox" name="is_cursed" id="is_cursed" {% if item.is_cursed %}checked{% endif %}>
+        {{ m.term('Curse', 'Cursed') }}
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="card">
+    <legend>Bonuses and powers</legend>
+    <p class="hint">Leave anything at 0 or blank if the item doesn't have it.</p>
+    <div class="row">
+      {% for field, label, tip in [
+          ('attack_bonus', 'Attack +', 'Attack bonus'),
+          ('ac_bonus', 'AC +', 'AC bonus'),
+          ('save_bonus', 'Saves +', 'Save bonus'),
+          ('spell_bonus', 'Spells +', 'Spell bonus')] %}
+        <label class="field small">
+          <span class="label">{{ m.term(tip, label) }}</span>
+          <select name="{{ field }}">
+            {% for n in range(4) %}<option value="{{ n }}" {% if item[field] == n %}selected{% endif %}>+{{ n }}</option>{% endfor %}
+          </select>
+        </label>
+      {% endfor %}
+    </div>
+    <div class="row">
+      <label class="field">
+        <span class="label">{{ m.term('Extra damage') }} dice</span>
+        <input name="extra_damage_dice" value="{{ item.extra_damage_dice }}" placeholder="1d6">
+      </label>
+      <label class="field">
+        <span class="label">Damage type</span>
+        <input name="extra_damage_type" value="{{ item.extra_damage_type }}" placeholder="fire" list="damage-types">
+      </label>
+      <label class="field grow">
+        <span class="label">{{ m.term('Resistance', 'Resistances') }} <small>(comma-separated)</small></span>
+        <input name="resistances" value="{{ item.resistances }}" placeholder="cold, fire" list="damage-types">
+      </label>
+    </div>
+    <datalist id="damage-types">
+      {% for t in ['acid','bludgeoning','cold','fire','force','lightning','necrotic','piercing','poison','psychic','radiant','slashing','thunder'] %}<option value="{{ t }}">{% endfor %}
+    </datalist>
+    <div class="row">
+      <label class="field">
+        <span class="label">Set an ability score</span>
+        {{ m.select('ability_name', abilities, item.ability_name) }}
+      </label>
+      <label class="field small">
+        <span class="label">to</span>
+        <input type="number" name="ability_set_to" min="1" max="30" value="{{ item.ability_set_to or '' }}" placeholder="19">
+      </label>
+      <label class="field only-2024">
+        <span class="label">{{ m.term('Weapon Mastery') }}</span>
+        {{ m.select('weapon_mastery', masteries, item.weapon_mastery) }}
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="card">
+    <legend>Spells and charges</legend>
+    <div class="row">
+      <label class="field small">
+        <span class="label">{{ m.term('Charges') }}</span>
+        <input type="number" name="charges" min="0" max="50" value="{{ item.charges }}">
+      </label>
+      <label class="field">
+        <span class="label">{{ m.term('Recharge', 'Recharges at') }}</span>
+        {{ m.select('recharge', recharges, item.recharge) }}
+      </label>
+      <label class="field">
+        <span class="label">Regains</span>
+        <input name="recharge_amount" value="{{ item.recharge_amount }}" placeholder="1d6 + 1">
+      </label>
+      <label class="field">
+        <span class="label">How often (no charges)</span>
+        {{ m.select('uses_limit', uses_limits, item.uses_limit) }}
+      </label>
+    </div>
+    <table class="spell-table">
+      <thead><tr><th>Spell it casts</th><th>Level</th><th>Charge cost</th><th>{{ m.term('Save DC') }}</th></tr></thead>
+      <tbody>
+      {% for s in spell_rows %}
+        <tr>
+          <td><input name="spell_name_{{ loop.index0 }}" value="{{ s.name }}" placeholder="{{ ['Fire Bolt','Cure Wounds','Fireball'][loop.index0] }}" aria-label="Spell {{ loop.index }} name"></td>
+          <td><select name="spell_level_{{ loop.index0 }}" aria-label="Spell {{ loop.index }} level">
+            {% for lvl in range(10) %}<option value="{{ lvl }}" {% if s.level == lvl %}selected{% endif %}>{{ 'Cantrip' if lvl == 0 else lvl }}</option>{% endfor %}
+          </select></td>
+          <td><input type="number" min="0" max="50" name="spell_cost_{{ loop.index0 }}" value="{{ s.charge_cost }}" aria-label="Spell {{ loop.index }} charge cost"></td>
+          <td><input type="number" min="1" max="30" name="spell_dc_{{ loop.index0 }}" value="{{ s.save_dc or '' }}" placeholder="—" aria-label="Spell {{ loop.index }} save DC"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </fieldset>
+
+  <fieldset class="card">
+    <legend>Rules text and flavor</legend>
+    <label class="field wide">
+      <span class="label">Rules text</span>
+      <textarea name="description" rows="6" placeholder="**Flame Burst.** You can take a Magic action to make the blade burst into flame...">{{ item.description }}</textarea>
+      <small class="hint">Start a paragraph with <code>**Name.**</code> to give a power a bold title. Leave a blank line between paragraphs. Bonuses and spells above are written up for you.</small>
+    </label>
+    <label class="field wide curse-field">
+      <span class="label">Curse text</span>
+      <textarea name="curse_text" rows="3" placeholder="While cursed, you can't let go of the item...">{{ item.curse_text }}</textarea>
+    </label>
+    <label class="field wide">
+      <span class="label">Flavor text <small>(shown last, never checked)</small></span>
+      <textarea name="flavor_text" rows="2" placeholder="Forged in a dying star...">{{ item.flavor_text }}</textarea>
+    </label>
+    <div class="row">
+      <label class="field small">
+        <span class="label">Weight (lb)</span>
+        <input type="number" step="0.1" min="0" name="weight_lb" value="{{ item.weight_lb if item.weight_lb is not none else '' }}">
+      </label>
+      <label class="field">
+        <span class="label">Price (gp)</span>
+        <input type="number" min="0" name="price_gp" value="{{ item.price_gp if item.price_gp is not none else '' }}" placeholder="see suggestion">
+      </label>
+      <label class="field grow">
+        <span class="label">Credit line</span>
+        <input name="source_note" value="{{ item.source_note }}" placeholder="Homebrew by you">
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="form-foot">
+    <button type="submit" class="btn">Save item</button>
+    {% if item.id %}
+      <span class="export-links">
+        Export:
+        <a href="/items/{{ item.id }}/export/md">Markdown</a>
+        <a href="/items/{{ item.id }}/export/txt">Text</a>
+        <a href="/items/{{ item.id }}/export/json">JSON</a>
+      </span>
+    {% else %}
+      <span class="hint">Save the item to export it.</span>
+    {% endif %}
+  </div>
+</form>
+
+<aside class="live-column">
+  <div id="live" aria-live="polite">
+    {% include "partials/live.html" %}
+  </div>
+  {% if item.id %}
+  <form method="post" action="/items/{{ item.id }}/delete" class="delete-form"
+        onsubmit='return confirm({{ ("Delete " ~ item.display_name ~ " for good?") | tojson }});'>
+    <button type="submit" class="btn-link danger">Delete this item</button>
+  </form>
+  {% endif %}
+</aside>
+{% endblock %}
