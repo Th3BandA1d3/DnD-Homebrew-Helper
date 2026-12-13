@@ -6,12 +6,12 @@ Each test builds a small item, runs the checker, and asserts what it should
 
 import pytest
 
-from app.balance.checker import check_item
-from app.balance.findings import Severity
-from app.balance.power import average_damage, score_item
-from app.forms import item_from_starter
-from app.models import Category, Edition, Item, Rarity, Recharge, UsesLimit
-from app.starters import STARTERS
+from homebrew.balance.checker import check_item
+from homebrew.balance.findings import Severity
+from homebrew.balance.power import average_damage, score_item
+from homebrew.forms import item_from_starter
+from homebrew.models import Category, Edition, Item, Rarity, Recharge, UsesLimit
+from homebrew.starters import STARTERS
 
 
 def make(**fields) -> Item:

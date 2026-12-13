@@ -1,7 +1,7 @@
 """Tests for stat-block formatting and export."""
 
-from app import statblock
-from app.models import Category, Edition, Item, Rarity, Recharge
+from homebrew import statblock
+from homebrew.models import Category, Edition, Item, Rarity, Recharge
 
 
 def make(**fields) -> Item:

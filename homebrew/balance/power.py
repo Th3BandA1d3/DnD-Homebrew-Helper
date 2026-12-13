@@ -7,8 +7,8 @@ doesn't match the rarity the DM picked, the checker warns.
 import re
 from dataclasses import dataclass, field
 
-from app.balance import settings as S
-from app.models import Item, Rarity, UsesLimit
+from homebrew.balance import settings as S
+from homebrew.models import Item, Rarity, UsesLimit
 
 _DICE = re.compile(r"(\d*)\s*d\s*(\d+)", re.IGNORECASE)
 _FLAT = re.compile(r"(?<![d\d])\s*[+]\s*(\d+)(?!\s*d)", re.IGNORECASE)

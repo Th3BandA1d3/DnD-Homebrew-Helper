@@ -1,9 +1,3 @@
-# The Python libraries this app needs. Install them with:
-#   pip install -r requirements.txt
-fastapi>=0.115          # web framework: turns Python functions into web pages
-uvicorn[standard]>=0.30 # the little web server that runs FastAPI
-sqlmodel>=0.0.22        # item "blueprint" + database table in one class (built on Pydantic)
-jinja2>=3.1             # HTML templates with blanks that Python fills in
-python-multipart>=0.0.9 # lets FastAPI read HTML form submissions
-pytest>=8.0             # runs the automated tests
-httpx>=0.27             # used by the tests to "click around" the app
+# The app itself needs nothing beyond Python's standard library.
+# This is only for running the tests:   pip install -r requirements.txt
+pytest>=8.0

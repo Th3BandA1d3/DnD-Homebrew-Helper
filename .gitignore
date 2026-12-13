@@ -224,3 +224,6 @@ __marimo__/
 
 # Homebrew Helper local database
 homebrew.db
+
+# Built website (made by build.py)
+_site/

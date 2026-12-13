@@ -10,10 +10,10 @@ then add it to ALL_RULES at the bottom of this file.
 
 import re
 
-from app.balance import settings as S
-from app.balance.findings import Finding, Severity
-from app.balance.power import score_item
-from app.models import Category, Edition, Item, Rarity, Recharge, UsesLimit
+from homebrew.balance import settings as S
+from homebrew.balance.findings import Finding, Severity
+from homebrew.balance.power import score_item
+from homebrew.models import Category, Edition, Item, Rarity, Recharge, UsesLimit
 
 Findings = list[Finding]
 

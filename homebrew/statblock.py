@@ -15,10 +15,10 @@ and plain text for export.
 import re
 from dataclasses import dataclass
 
-from markupsafe import Markup, escape
+from html import escape
 
-from app.balance import settings as S
-from app.models import Category, Edition, Item, Rarity, Recharge, UsesLimit
+from homebrew.balance import settings as S
+from homebrew.models import Category, Edition, Item, Rarity, Recharge, UsesLimit
 
 
 @dataclass
@@ -228,16 +228,16 @@ def price_hint(item: Item) -> str:
 # --- Rendering ------------------------------------------------------------------
 
 
-def _inline_html(text: str) -> Markup:
+def _inline_html(text: str) -> str:
     """Escape the text (so nobody can inject HTML), then allow **bold** and *italic*."""
-    safe = str(escape(text))
+    safe = escape(text)
     safe = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", safe)
     safe = re.sub(r"\*(.+?)\*", r"<em>\1</em>", safe)
-    return Markup(safe)
+    return safe
 
 
 def to_html_parts(item: Item) -> list[dict]:
-    """Ready-to-show paragraphs for the Jinja template."""
+    """Ready-to-show paragraphs for the preview (see render.py)."""
     return [
         {"title": _inline_html(p.title) if p.title else "", "text": _inline_html(p.text), "kind": p.kind}
         for p in build_parts(item)

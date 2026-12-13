@@ -7,7 +7,7 @@ range, so a typo never crashes the app.
 
 from typing import Any, Mapping
 
-from app.models import Category, Edition, Item, Rarity, Recharge, UsesLimit
+from homebrew.models import Category, Edition, Item, Rarity, Recharge, UsesLimit
 
 SPELL_ROWS = 3  # how many spell rows the form shows
 

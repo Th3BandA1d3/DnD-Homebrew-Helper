@@ -8,7 +8,7 @@ These values are a first guess based on the official rarity guidelines
 (SRD 5.1 and SRD 5.2.1). They are approximate on purpose.
 """
 
-from app.models import Rarity
+from homebrew.models import Rarity
 
 # --- Power score: what each mechanic is worth --------------------------------
 # One "point" is roughly one step of rarity (Uncommon = 1, Rare = 2, ...).

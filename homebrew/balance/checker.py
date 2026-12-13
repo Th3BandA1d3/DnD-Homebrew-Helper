@@ -2,10 +2,10 @@
 
 from dataclasses import dataclass
 
-from app.balance.findings import Finding, Severity
-from app.balance.power import PowerScore, score_item
-from app.balance.rules import ALL_RULES
-from app.models import Item
+from homebrew.balance.findings import Finding, Severity
+from homebrew.balance.power import PowerScore, score_item
+from homebrew.balance.rules import ALL_RULES
+from homebrew.models import Item
 
 
 @dataclass
