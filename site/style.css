@@ -64,9 +64,8 @@ code { background: var(--paper-deep); padding: 0 4px; border-radius: 4px; font-s
   font-family: var(--font-display); font-size: 20px; letter-spacing: 0.04em;
 }
 .brand-mark {
-  display: grid; place-items: center;
-  width: 34px; height: 34px; border-radius: 50%;
-  background: var(--accent); color: var(--accent-ink); font-size: 18px;
+  width: 36px; height: 36px; border-radius: 9px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 2px 6px rgb(0 0 0 / 0.35);
 }
 .topbar nav { display: flex; align-items: center; gap: 22px; }
 .topbar nav a { color: #e9d9bd; text-decoration: none; font-weight: 500; }
@@ -325,11 +324,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--focus); outline:
 /* ---------- Loading screen, toast, small buttons (static-site additions) ---------- */
 .loading { min-height: 50vh; display: grid; place-content: center; text-align: center; gap: 6px; }
 .loading-mark {
-  justify-self: center; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
-  background: var(--accent); color: var(--accent-ink); font-size: 30px; margin-bottom: 10px;
+  justify-self: center; width: 72px; height: 72px; border-radius: 16px; margin-bottom: 10px;
   animation: forge 1.4s ease-in-out infinite;
 }
-@keyframes forge { 50% { transform: rotate(-14deg) scale(1.06); box-shadow: 0 0 0 10px rgb(140 47 30 / 0.12); } }
+@keyframes forge { 50% { transform: scale(1.06); box-shadow: 0 0 0 10px rgb(47 111 214 / 0.15); } }
 @media (prefers-reduced-motion: reduce) { .loading-mark { animation: none; } }
 
 .toast {

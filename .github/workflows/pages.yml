@@ -1,7 +1,7 @@
-# Tests the app, builds the website, and publishes it to GitHub Pages.
+# Tests the app and publishes it to GitHub Pages.
 #
-# - On a pull request: run the tests and build, so mistakes show up before merging.
-# - On a push to main: do the same, then publish the site.
+# - On a pull request: run the tests, so mistakes show up before merging.
+# - On a push to main: run the tests, then publish the site/ folder.
 name: Test and publish
 
 on:
@@ -24,15 +24,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - run: pytest
-      - run: python build.py
+          node-version: 22
+      - run: npm test
+      # The site/ folder is already the finished website; no build step needed.
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: site
 
   deploy:
     # Only publish from main, never from a pull request.
