@@ -18,5 +18,23 @@ export const GLOSSARY = {
   "Recharge": "When spent charges come back, such as daily at dawn.",
   "Save DC": "Difficulty Class: the number a target must roll to resist an effect. Items usually use 13 to 19.",
   "Weapon Mastery": "A 2024-only weapon property (like Sap or Vex) that adds a small extra effect when you attack.",
-  "Power score": "Our estimate of how strong the item is. Each point is about one step of rarity."
+  "Power score": "Our estimate of how strong the item is. Each point is about one step of rarity.",
+
+  // Creatures
+  "Challenge Rating": "CR for short: how tough a creature is. Four characters whose level equals the CR should find it a fair, risky fight.",
+  "Proficiency bonus": "A bonus added to anything the creature is trained in: its attacks, save DCs, and chosen saves and skills. It grows with CR.",
+  "Size": "How much space the creature takes up. Size also sets its hit die: d4 for Tiny up to d20 for Gargantuan.",
+  "Creature type": "What kind of being it is, like Beast or Undead. Some spells and features care about type.",
+  "Alignment": "Its moral outlook, like Chaotic Evil. Use Unaligned for animals and mindless things.",
+  "Armor Class": "AC for short: the number an attack roll must reach to hit it.",
+  "Hit dice": "Its hit points come from these dice. Each die is averaged, plus its Constitution modifier per die.",
+  "Ability scores": "Six numbers from 1 to 30. 10 is average for a person. Each score gives a modifier: 12 is +1, 14 is +2, 8 is -1.",
+  "Saving throw proficiency": "Tick the saves it's good at. It adds its proficiency bonus to those saves.",
+  "Skills": "Skills it's trained in, separated by commas, like Perception, Stealth. The bonus is worked out for you.",
+  "Senses": "Special senses like Darkvision 60 ft. Passive Perception is added for you.",
+  "Immunity": "Takes no damage of that type, or can't be affected by that condition.",
+  "Uses per turn": "How many times it uses this attack each turn. More than one adds a Multiattack line. Use 0 for an option it picks instead.",
+  "Recharge": "When spent charges come back, such as daily at dawn. For creatures: Recharge 5–6 means roll a d6 each turn, and on a 5 or 6 it can use the power again.",
+  "Damage per round": "How much damage it deals in a turn if every attack hits. The CR check uses this.",
+  "Legendary actions": "Extra actions a boss takes at the end of other creatures' turns. Great for solo bosses."
 };

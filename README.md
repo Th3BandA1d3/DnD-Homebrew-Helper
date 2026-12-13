@@ -1,6 +1,6 @@
 # Homebrew Helper
 
-Turn your homebrew D&D items into balanced, table-ready stat blocks.
+Turn your homebrew D&D items and creatures into balanced, table-ready stat blocks.
 
 **Use it now: https://th3banda1d3.github.io/DnD-Homebrew-Helper/** (works on phones too, and you can add it to your
 home screen).
@@ -50,6 +50,8 @@ Here's what happens when you type in the form:
 site/                  The whole website. GitHub Pages publishes this folder as-is.
   index.html           The page shell: top bar, phone bar, footer.
   app.js               Draws each page, saves items, handles buttons. Start reading here.
+  creatures.js         The creature pages: list, templates, builder (works like app.js).
+  ui.js                Helpers both builders share: icons, toast, downloads, the phone bar.
   style.css            The look, including the phone layout.
   js/
     engine.js          The front door to the rules: preview, export, templates.
@@ -64,6 +66,14 @@ site/                  The whole website. GitHub Pages publishes this folder as-
     render.js          Writes the preview and balance panel as HTML.
     starters.js        The starter templates (+X weapon, wand, potion...).
     glossary.js        Plain-language definitions shown when you tap or hover a term.
+    creatures/         The creature checker, built the same way as the item one:
+      engine.js        Front door: check, preview, export, templates.
+      settings.js      The CR table (XP, proficiency, AC, HP, damage, to-hit, DC). Tune here.
+      model.js         A creature's fields, the form cleaner, and modifier / HP / attack math.
+      math.js          Works out the CR it plays like: defense, offense, and the average.
+      rules.js         The creature rules, one small function each.
+      statblock.js     2014 and 2024 stat block wording, HTML, Markdown and text.
+      starters.js      Six original starter creatures, each tuned to fit its CR.
   icon.svg             The HH logo, drawn with shapes. icon-*.png are made from it.
   manifest.webmanifest Tells phones the app's name (Homebrew), icon, and colors.
 tests/                 Automated tests (run with `npm test`)
@@ -152,6 +162,10 @@ Pages > Source is set to **GitHub Actions**).
 - Download or copy as Markdown, plain text, or JSON. Only errors block this, never warnings.
 - Suggested price and character level, following the chosen edition
 - Phone-friendly: Edit / Preview switcher, live verdict bar, touch-sized fields, add to home screen
+- **Creature builder** (new): six starter monsters from CR 1/4 to CR 7, a live 2014 or 2024 stat block, and a CR
+  check. You type ability scores, hit dice and attacks; hit points, to-hit bonuses, damage and save DCs are worked
+  out for you. The check compares defense (HP and AC) and offense (damage per round and to-hit) against the CR
+  table and explains anything off in plain words. Save, back up, and export work like items.
 
 **Defaults we picked (easy to change):** new items start in 2024 rules, the checker is gentle (mostly warnings and
 tips), and mundane gear is included.

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Homebrew Helper</title>
-  <meta name="description" content="Turn homebrew D&amp;D items into balanced, table-ready stat blocks. Free, runs in your browser.">
+  <meta name="description" content="Turn homebrew D&amp;D items and creatures into balanced, table-ready stat blocks. Free, runs in your browser.">
   <!-- These lines let phones treat the site like an app: a home-screen icon,
        a colored status bar, and its own window without the browser's address bar. -->
   <meta name="theme-color" content="#0a1430">
@@ -29,9 +29,10 @@
       <span class="brand-name">Homebrew Helper</span>
     </a>
     <nav>
-      <a href="#/">My items</a>
-      <a href="#/new" class="btn btn-small">New item</a>
-      <a href="#/about">How it works</a>
+      <a href="#/">Items</a>
+      <a href="#/creatures">Creatures</a>
+      <a href="#/new" class="btn btn-small" id="nav-new">New<span class="nav-new-long nav-new-what">item</span></a>
+      <a href="#/about"><span class="nav-long">How it works</span><span class="nav-short">Help</span></a>
     </nav>
   </header>
 
@@ -60,7 +61,7 @@
   <div id="toast" class="toast" role="status" hidden></div>
 
   <footer class="footer">
-    <p>Built for beginner DMs. Your items are saved on this device only.</p>
+    <p>Built for beginner DMs. Your items and creatures are saved on this device only.</p>
     <p>Rules reference: SRD 5.1 and SRD 5.2.1 by Wizards of the Coast, CC-BY 4.0. <a href="#/about">Credits</a></p>
   </footer>
 </body>
