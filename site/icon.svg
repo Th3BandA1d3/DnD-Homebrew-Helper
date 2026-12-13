@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="0" fill="#2a1d14"/>
+  <circle cx="256" cy="256" r="190" fill="#8c2f1e"/>
+  <circle cx="256" cy="256" r="190" fill="none" stroke="#f3e6cf" stroke-opacity="0.25" stroke-width="10"/>
+  <!-- a hammer over an anvil: the "item forge" -->
+  <g fill="#fff8ef">
+    <rect x="150" y="300" width="212" height="34" rx="8"/>
+    <path d="M182 334h148l-22 40h-104z"/>
+    <rect x="226" y="374" width="60" height="20" rx="4"/>
+    <g transform="rotate(-35 256 210)">
+      <rect x="244" y="150" width="24" height="150" rx="8"/>
+      <rect x="196" y="126" width="120" height="50" rx="10"/>
+    </g>
+  </g>
+</svg>
