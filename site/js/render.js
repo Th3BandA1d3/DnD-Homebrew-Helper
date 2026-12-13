@@ -26,21 +26,26 @@ export function statblockHtml(item) {
   });
   if (!rows.length) rows.push('<p class="statblock-empty">Fill in the form and your stat block appears here.</p>');
 
-  const meta = [];
-  if (item.weight_lb) meta.push(`Weight ${fmt(item.weight_lb)} lb`);
-  if (item.price_gp) meta.push(`${item.price_gp.toLocaleString("en-US")} gp`);
-  const metaHtml = meta.length ? `<p class="statblock-meta">${meta.join(" · ")}</p>` : "";
+  // Weight and price sit in a tidy row of properties at the foot of the page.
+  const props = [];
+  if (item.weight_lb) props.push(["Weight", `${fmt(item.weight_lb)} lb`]);
+  if (item.price_gp) props.push(["Price", `${item.price_gp.toLocaleString("en-US")} gp`]);
+  const propsHtml = props.length
+    ? `<dl class="statblock-props">${props.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`
+    : "";
   const note = String(item.source_note || "").trim();
   const credit = note ? `<p class="statblock-credit">${esc(note)}</p>` : "";
 
   return `
 <article class="statblock ${rarityClass(item.rarity)}">
-  <div class="statblock-stripe" aria-hidden="true"></div>
-  <h2 class="statblock-name">${esc(displayName(item))}</h2>
-  <p class="statblock-type">${esc(typeLine(item))}</p>
+  <span class="statblock-ribbon" aria-hidden="true"></span>
+  <header class="statblock-head">
+    <h2 class="statblock-name">${esc(displayName(item))}</h2>
+    <p class="statblock-type">${esc(typeLine(item))}</p>
+  </header>
   <div class="statblock-rule" aria-hidden="true"></div>
-  ${rows.join("")}
-  ${metaHtml}${credit}
+  <div class="statblock-body">${rows.join("")}</div>
+  ${propsHtml}${credit}
 </article>`;
 }
 
