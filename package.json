@@ -1,6 +1,6 @@
 {
   "name": "homebrew-helper",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Turn homebrew D&D 5e (2014) and 5.5e (2024) items and creatures into balanced, table-ready stat blocks.",
   "private": true,
   "type": "module",
