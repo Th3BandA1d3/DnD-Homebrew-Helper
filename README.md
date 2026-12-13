@@ -74,6 +74,7 @@ site/                  The whole website. GitHub Pages publishes this folder as-
       rules.js         The creature rules, one small function each.
       statblock.js     2014 and 2024 stat block wording, HTML, Markdown and text.
       starters.js      Six original starter creatures, each tuned to fit its CR.
+      suggest.js       "Suggest stats for this CR": typical AC, hit dice and damage for a CR.
   icon.svg             The HH logo, drawn with shapes. icon-*.png are made from it.
   manifest.webmanifest Tells phones the app's name (Homebrew), icon, and colors.
 tests/                 Automated tests (run with `npm test`)
@@ -166,6 +167,9 @@ Pages > Source is set to **GitHub Actions**).
   check. You type ability scores, hit dice and attacks; hit points, to-hit bonuses, damage and save DCs are worked
   out for you. The check compares defense (HP and AC) and offense (damage per round and to-hit) against the CR
   table and explains anything off in plain words. Save, back up, and export work like items.
+- **Suggest stats for this CR:** pick a CR and the forge fills in a typical AC, hit dice, attack bonus and damage
+  (with Undo). **Spellcasting:** pick the casting ability and list spells at will, 3/day and 1/day; the save DC
+  and spell attack bonus are worked out, and the entry is worded for 2014 (a trait) or 2024 (an action).
 
 **Defaults we picked (easy to change):** new items start in 2024 rules, the checker is gentle (mostly warnings and
 tips), and mundane gear is included.

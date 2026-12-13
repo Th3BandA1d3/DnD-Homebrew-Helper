@@ -148,3 +148,68 @@ test("summaries for the creature list", () => {
   assert.equal(s.verdict, "green");
   assert.equal(s.subtitle, "Medium Undead · 91 HP · 2024 rules");
 });
+
+// --- Suggested stats ---------------------------------------------------------------
+
+import { diceFor, suggestStats } from "../site/js/creatures/suggest.js";
+
+test("suggested stats fit every CR, from a blank creature, at every size", () => {
+  for (const size of ["Tiny", "Medium", "Large", "Gargantuan"]) {
+    for (const row of CR_TABLE) {
+      const c = suggestStats(make({ cr: row.cr, size }));
+      const check = checkCreature(c);
+      assert.equal(check.verdict, "green", `${size} CR ${row.cr}: ${check.findings.map((f) => f.title).join("; ")}`);
+      assert.ok(Math.abs(check.est.overall - check.est.chosen) <= 1, `${size} CR ${row.cr}`);
+    }
+  }
+});
+
+test("suggested stats keep your own attacks and text, and fix a lopsided starter", () => {
+  for (const key of Object.keys(CREATURE_STARTERS)) {
+    for (const cr of ["1/2", "5", "12", "20"]) {
+      const before = { ...starterCreature(key), cr };
+      const after = suggestStats(before);
+      assert.equal(checkCreature(after).verdict, "green", `${key} at CR ${cr}`);
+      assert.equal(after.name, before.name);
+      assert.equal(after.traits, before.traits);
+      assert.deepEqual(after.attacks.map((a) => a.name), before.attacks.map((a) => a.name));
+    }
+  }
+});
+
+test("a blank creature gets a Slam to start with", () => {
+  const c = suggestStats(make({ cr: "3" }));
+  assert.equal(c.attacks[0].name, "Slam");
+  assert.equal(c.ac, 13);
+});
+
+test("dice are picked to hit an average", () => {
+  assert.equal(diceFor(7, "1d6"), "2d6");
+  assert.equal(diceFor(1, "1d8"), "1");
+  assert.equal(diceFor(9, ""), "2d8");
+});
+
+// --- Spellcasting --------------------------------------------------------------------
+
+const caster = (edition) => cleanCreature({ ...starterCreature("fey", edition), spell_ability: "cha",
+  spells_at_will: "minor illusion, druidcraft", spells_1day: "sleep" });
+
+test("spellcasting is a trait in 2014 and an action in 2024", () => {
+  const old = toText(caster("2014"));
+  assert.ok(old.indexOf("Innate Spellcasting.") < old.indexOf("ACTIONS"));
+  assert.ok(old.includes("innate spellcasting ability is Charisma (spell save DC 13, +5 to hit with spell attacks)"));
+  assert.ok(old.includes("At will: minor illusion, druidcraft"));
+  const modern = toText(caster("2024"));
+  assert.ok(modern.indexOf("Spellcasting.") > modern.indexOf("ACTIONS"));
+  assert.ok(modern.includes("1/Day Each: Sleep"));
+  assert.ok(toMarkdown(caster("2024")).includes("**At Will:** *Minor Illusion*, *Druidcraft*"));
+});
+
+test("spellcasting checks", () => {
+  const titles = (c) => checkCreature(c).findings.map((f) => f.title);
+  assert.ok(titles(make({ spells_at_will: "light" })).includes("Spells need a spellcasting ability"));
+  assert.ok(titles(make({ spell_ability: "wis" })).includes("No spells listed yet"));
+  assert.ok(titles(caster("2024")).includes("Spells aren't in the damage math"));
+  assert.ok(titles(make({ cr: "1", spell_ability: "int", int: 30, spells_1day: "x" })).some((t) => t.startsWith("Spell save DC 20 is high")));
+  assert.equal(checkCreature(caster("2024")).verdict, "green");
+});

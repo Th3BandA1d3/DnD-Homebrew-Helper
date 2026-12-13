@@ -5,7 +5,7 @@
 import * as S from "./settings.js";
 import { finding } from "../findings.js";
 import { hitDiceForCR } from "./math.js";
-import { SKILLS, attackMath, listOf, skillList } from "./model.js";
+import { ABILITY_NAMES, SKILLS, attackMath, castsSpells, listOf, skillList, spellMath } from "./model.js";
 
 const crText = (index) => `CR ${S.CR_TABLE[index].cr}`;
 
@@ -118,7 +118,7 @@ export function ruleAttackBonus(c, est) {
 }
 
 export function ruleHasActions(c) {
-  const hasAny = c.attacks.length || String(c.actions_text || "").trim();
+  const hasAny = c.attacks.length || String(c.actions_text || "").trim() || castsSpells(c);
   if (hasAny) return [];
   const severity = c.cr === "0" ? "tip" : "warning";
   return [finding(severity, "It has no actions",
@@ -162,7 +162,34 @@ export function ruleSpeed(c) {
     'Try "30 ft." or "30 ft., Fly 60 ft.".')];
 }
 
+export function ruleSpellcasting(c, est) {
+  const listed = [c.spells_at_will, c.spells_3day, c.spells_1day].some((v) => listOf(v).length);
+  if (listed && !c.spell_ability) {
+    return [finding("warning", "Spells need a spellcasting ability",
+      "The spells you listed won't show in the stat block until you pick the ability it casts with.",
+      "Pick Intelligence, Wisdom or Charisma under Spellcasting. Most monsters use Charisma.")];
+  }
+  if (c.spell_ability && !listed) {
+    return [finding("tip", "No spells listed yet",
+      "You picked a spellcasting ability, but there are no spells for it to cast.",
+      "Add a few spells, separated by commas, or set the ability back to \"Doesn't cast spells\".")];
+  }
+  if (!castsSpells(c)) return [];
+  const found = [];
+  const m = spellMath(c);
+  const want = S.CR_TABLE[est.chosen].dc;
+  if (Math.abs(m.dc - want) >= S.ATTACK_WARNING_GAP) {
+    found.push(finding("warning", `Spell save DC ${m.dc} is ${m.dc > want ? "high" : "low"} for ${crText(est.chosen)}`,
+      `${crText(est.chosen)} creatures usually have a save DC of about ${want}. It comes from 8 + its proficiency bonus + its ${ABILITY_NAMES[c.spell_ability]} modifier.`,
+      `Change its ${ABILITY_NAMES[c.spell_ability]} score.`));
+  }
+  found.push(finding("tip", "Spells aren't in the damage math",
+    "The checker can't know how hard each spell hits, so only attacks count toward offense.",
+    "If a spell is its biggest attack (like a fireball), also add it as a Saving throw attack set to 1/Day, so the CR counts it."));
+  return found;
+}
+
 export const ALL_RULES = [
   ruleNeedsName, ruleDiceReadable, ruleOverallCR, ruleLopsided, ruleArmorClass, ruleAttackBonus,
-  ruleHasActions, ruleManyResistancesLowCR, ruleLegendary, ruleKnownSkills, ruleSpeed,
+  ruleHasActions, ruleManyResistancesLowCR, ruleLegendary, ruleSpellcasting, ruleKnownSkills, ruleSpeed,
 ];

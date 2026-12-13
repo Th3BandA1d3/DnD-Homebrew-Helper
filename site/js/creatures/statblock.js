@@ -11,7 +11,7 @@
 
 import { CR_TABLE } from "./settings.js";
 import {
-  ABILITY_KEYS, ABILITY_NAMES, ABILITY_SHORT, attackMath, crRow, displayName, hitDiceText, hitPoints,
+  ABILITY_KEYS, ABILITY_NAMES, ABILITY_SHORT, attackMath, castsSpells, spellMath, crRow, displayName, hitDiceText, hitPoints,
   listOf, mod, passivePerception, profBonus, saveBonus, signed, skillList,
 } from "./model.js";
 import { descriptionParts, escapeHtml, inlineHtml } from "../statblock.js";
@@ -118,6 +118,26 @@ export function multiattackText(c) {
   return `${who} makes ${count(total)} attacks: ${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}.`;
 }
 
+/**
+ * The spellcasting entry. 2014 puts it with the traits as "Innate Spellcasting";
+ * 2024 puts it with the actions as "Spellcasting". Spell names are written in italics.
+ */
+export function spellcastingPart(c) {
+  if (!castsSpells(c)) return null;
+  const m = spellMath(c);
+  const ability = ABILITY_NAMES[c.spell_ability];
+  const spells = (value) => listOf(value).map((name) => `*${is2024(c) ? titleCase(name) : name.toLowerCase()}*`).join(", ");
+  const groups = is2024(c)
+    ? [["At Will", c.spells_at_will], ["3/Day Each", c.spells_3day], ["1/Day Each", c.spells_1day]]
+    : [["At will", c.spells_at_will], ["3/day each", c.spells_3day], ["1/day each", c.spells_1day]];
+  const lists = groups.filter(([, v]) => listOf(v).length).map(([label, v]) => `**${label}:** ${spells(v)}`);
+  const who = `The ${shortName(c)}`;
+  const intro = is2024(c)
+    ? `${who} casts one of the following spells, requiring no Material components and using ${ability} as the spellcasting ability (spell save DC ${m.dc}, ${signed(m.toHit)} to hit with spell attacks):`
+    : `${who}'s innate spellcasting ability is ${ability} (spell save DC ${m.dc}, ${signed(m.toHit)} to hit with spell attacks). It can innately cast the following spells, requiring no material components:`;
+  return { title: is2024(c) ? "Spellcasting." : "Innate Spellcasting.", text: intro, lists };
+}
+
 // --- The whole block ---------------------------------------------------------------
 
 export function buildStatblock(c) {
@@ -162,6 +182,9 @@ export function buildStatblock(c) {
 
   // Sections of named paragraphs.
   const parts = (text) => descriptionParts(editionWords(c, text));
+  const spellcasting = spellcastingPart(c);
+  const traits = parts(c.traits);
+  if (spellcasting && !modern) traits.push(spellcasting);
   const actions = [];
   const multi = multiattackText(c);
   if (multi) actions.push({ title: "Multiattack.", text: multi });
@@ -170,10 +193,11 @@ export function buildStatblock(c) {
     const recharge = rechargeLabel(a);
     actions.push({ title: `${a.name}${recharge ? ` (${recharge})` : ""}.`, text: attackText(c, a) });
   }
+  if (spellcasting && modern) actions.push(spellcasting);
   actions.push(...parts(c.actions_text));
 
   const sections = [
-    { name: "Traits", parts: parts(c.traits) },
+    { name: "Traits", parts: traits },
     { name: "Actions", parts: actions },
     { name: "Bonus Actions", parts: parts(c.bonus_actions) },
     { name: "Reactions", parts: parts(c.reactions) },
@@ -212,7 +236,8 @@ export function statblockHtml(c) {
 
   const sections = b.sections.map((s) => `
     <h3 class="cs-section">${s.name}</h3>
-    ${s.parts.map((p) => `<p class="statblock-part">${p.title ? `<strong><em>${inlineHtml(p.title)}</em></strong> ` : ""}${inlineHtml(p.text)}</p>`).join("")}`).join("");
+    ${s.parts.map((p) => `<p class="statblock-part">${p.title ? `<strong><em>${inlineHtml(p.title)}</em></strong> ` : ""}${inlineHtml(p.text)}</p>` +
+      (p.lists || []).map((l) => `<p class="statblock-part cs-spell-list">${inlineHtml(l)}</p>`).join("")).join("")}`).join("");
   const flavor = b.flavor.map((p) => `<p class="statblock-part part-flavor">${inlineHtml(p.text)}</p>`).join("");
 
   return `
@@ -260,7 +285,11 @@ export function toMarkdown(c) {
   for (const [label, value] of b.details) lines.push(`**${label}** ${value}  `);
   for (const s of b.sections) {
     lines.push("", `### ${s.name}`, "");
-    for (const p of s.parts) lines.push(p.title ? `***${p.title}*** ${p.text}` : p.text, "");
+    for (const p of s.parts) {
+      lines.push(p.title ? `***${p.title}*** ${p.text}` : p.text, "");
+      for (const l of p.lists || []) lines.push(l + "  ");
+      if (p.lists) lines.push("");
+    }
   }
   for (const p of b.flavor) lines.push("", `> *${p.text}*`);
   if (b.credit) lines.push("", `<sub>${b.credit}</sub>`);
@@ -279,7 +308,10 @@ export function toText(c) {
   for (const [label, value] of b.details) lines.push(`${label} ${value}`);
   for (const s of b.sections) {
     lines.push("", s.name.toUpperCase());
-    for (const p of s.parts) lines.push(p.title ? `${plain(p.title)} ${plain(p.text)}` : plain(p.text));
+    for (const p of s.parts) {
+      lines.push(p.title ? `${plain(p.title)} ${plain(p.text)}` : plain(p.text));
+      for (const l of p.lists || []) lines.push("  " + plain(l));
+    }
   }
   for (const p of b.flavor) lines.push("", plain(p.text));
   if (b.credit) lines.push("", `-- ${b.credit}`);

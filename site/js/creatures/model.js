@@ -29,7 +29,8 @@ export const CONDITIONS = ["blinded", "charmed", "deafened", "exhaustion", "frig
 export const ATTACK_KINDS = { melee: "Melee attack", ranged: "Ranged attack", save: "Saving throw" };
 // How often it can be used. "none" means every turn.
 export const RECHARGES = { none: "Every turn", "5-6": "Recharge 5–6", "6": "Recharge 6", "1/day": "1/Day", "3/day": "3/Day" };
-export const ATTACK_ROWS = 4; // how many attack rows the form shows
+export const ATTACK_ROWS = 4;
+export const SPELL_ABILITIES = ["", "int", "wis", "cha"]; // "" means it doesn't cast spells // how many attack rows the form shows
 
 export const DEFAULT_ATTACK = Object.freeze({
   name: "", kind: "melee", ability: "str", dice: "", damage_type: "", reach: "", target: "",
@@ -59,6 +60,11 @@ export const DEFAULT_CREATURE = Object.freeze({
   senses: "",
   languages: "",
   traits: "",
+  // Spellcasting: leave the ability blank for a creature that doesn't cast spells.
+  spell_ability: "", // "int", "wis" or "cha"
+  spells_at_will: "", // comma-separated spell names
+  spells_3day: "",
+  spells_1day: "",
   attacks: [],
   actions_text: "", // extra actions written by hand, after the attacks
   bonus_actions: "",
@@ -98,8 +104,10 @@ export function creatureFromForm(form) {
     hd_count: toInt(form.hd_count, 1, 1, 99),
     speed: text(form, "speed", 80),
     saves: ABILITY_KEYS.filter((key) => `save_${key}` in form),
+    spell_ability: pick(SPELL_ABILITIES, form.spell_ability, ""),
   };
   for (const key of ABILITY_KEYS) creature[key] = toInt(form[key], 10, 1, 30);
+  for (const key of ["spells_at_will", "spells_3day", "spells_1day"]) creature[key] = text(form, key, 300);
   for (const key of ["skills", "vulnerabilities", "resistances", "immunities", "condition_immunities", "senses", "languages"]) {
     creature[key] = text(form, key, 160);
   }
@@ -248,3 +256,14 @@ export function attackMath(c, a) {
     limited: a.recharge !== "none",
   };
 }
+
+/** Spellcasting numbers: save DC and spell attack bonus, from the casting ability and CR. */
+export function spellMath(c) {
+  if (!c.spell_ability) return null;
+  const abilityMod = mod(c[c.spell_ability]);
+  return { dc: 8 + profBonus(c) + abilityMod, toHit: profBonus(c) + abilityMod };
+}
+
+/** Does it actually cast anything? An ability with no spells listed doesn't count. */
+export const castsSpells = (c) =>
+  Boolean(c.spell_ability && [c.spells_at_will, c.spells_3day, c.spells_1day].some((v) => listOf(v).length));

@@ -9,11 +9,12 @@
 import * as S from "./js/creatures/settings.js";
 import {
   ABILITY_KEYS, ABILITY_NAMES, ATTACK_KINDS, ATTACK_ROWS, CONDITIONS, DAMAGE_TYPES, DEFAULT_ATTACK, RECHARGES, SIZES,
-  SKILLS, TYPES, cleanCreature, creatureFromForm, hitPoints, mod, signed,
+  SKILLS, SPELL_ABILITIES, TYPES, cleanCreature, creatureFromForm, hitPoints, mod, signed, spellMath,
 } from "./js/creatures/model.js";
 import { CREATURE_STARTERS } from "./js/creatures/starters.js";
 import { creatureSummaries, exportCreature, previewCreature, starterCreature } from "./js/creatures/engine.js";
 import { crTierClass } from "./js/creatures/statblock.js";
+import { describeSuggestion, suggestStats } from "./js/creatures/suggest.js";
 import { term } from "./js/render.js";
 import { download, esc, forgeSwitch, icon, newId, setMobileTab, setPage, setSaveTarget, toast } from "./ui.js";
 
@@ -274,6 +275,17 @@ function builderHTML(c, isSaved) {
       <label class="field"><span class="label">${term("Challenge Rating")} <small>(your target)</small></span>
         <select name="cr" class="cr-select">${crOptions}</select></label>
     </div>
+    <div class="suggest-box">
+      <div>
+        <p class="suggest-title">${icon("sparkle")} Not sure what numbers to use?</p>
+        <p class="hint">Pick a CR, then let the forge fill in a typical AC, hit dice and attack damage for it.
+          It may raise the ability its main attack uses. Your name, traits and text stay as they are, and Undo puts your numbers back.</p>
+      </div>
+      <div class="suggest-actions">
+        <button type="button" class="btn-ghost" id="suggest">${icon("sparkle")} Suggest stats for this CR</button>
+        <button type="button" class="btn-link" id="undo-suggest" hidden>Undo</button>
+      </div>
+    </div>
     <datalist id="alignments">${["Unaligned", "Lawful Good", "Neutral Good", "Chaotic Good", "Lawful Neutral", "Neutral",
       "Chaotic Neutral", "Lawful Evil", "Neutral Evil", "Chaotic Evil"].map((a) => `<option value="${a}">`).join("")}</datalist>
   </fieldset>
@@ -332,6 +344,25 @@ function builderHTML(c, isSaved) {
       <textarea name="traits" rows="4" placeholder="**Keen Smell.** The wolf has Advantage on Wisdom (Perception) checks that rely on smell.">${esc(c.traits)}</textarea>
       <small class="hint">Start a paragraph with <code>**Name.**</code> to give it a bold title. Leave a blank line between traits.</small>
     </label>
+  </fieldset>
+
+  <fieldset class="card spell-card">
+    <legend>Spellcasting</legend>
+    <div class="row">
+      <label class="field"><span class="label">${term("Spellcasting", "Casts spells with")}</span>
+        <select name="spell_ability" class="spell-ability">${options(SPELL_ABILITIES, c.spell_ability,
+          { "": "Doesn't cast spells", int: "Intelligence", wis: "Wisdom", cha: "Charisma" })}</select></label>
+      <p class="spell-readout" id="spell-out" aria-live="polite"></p>
+    </div>
+    <div class="spell-fields">
+      <label class="field wide"><span class="label">At will <small>(as often as it likes)</small></span>
+        <input name="spells_at_will" value="${esc(c.spells_at_will)}" placeholder="Light, Mage Hand"></label>
+      <label class="field wide"><span class="label">3 times a day each</span>
+        <input name="spells_3day" value="${esc(c.spells_3day)}" placeholder="Charm Person"></label>
+      <label class="field wide"><span class="label">Once a day each</span>
+        <input name="spells_1day" value="${esc(c.spells_1day)}" placeholder="Fireball, Fly"></label>
+      <p class="hint">Separate spells with commas. The save DC and spell attack bonus are worked out from the ability and CR.</p>
+    </div>
   </fieldset>
 
   <fieldset class="card">
@@ -398,8 +429,12 @@ export function showCreatureBuilder(id, starterKey = "", edition = "2024") {
   } else {
     creature = starterCreature(starterKey, edition === "2014" ? "2014" : "2024");
   }
-  const isSaved = Boolean(id);
+  renderBuilder(creature, Boolean(id));
+  return true;
+}
 
+/** Draw the builder for a creature and wire up its buttons. */
+function renderBuilder(creature, isSaved, previous = null) {
   setPage("builder", "builder", "creatures");
   setSaveTarget("creature-form");
   setMobileTab("edit");
@@ -462,7 +497,22 @@ export function showCreatureBuilder(id, starterKey = "", edition = "2024") {
       location.hash = "#/creatures";
     });
   }
-  return true;
+
+  // "Suggest stats for this CR": swap in typical numbers, and keep the old version for Undo.
+  document.getElementById("suggest").addEventListener("click", () => {
+    const before = { ...creatureFromForm(readForm()), id: creature.id };
+    const after = suggestStats(before);
+    renderBuilder(after, isSaved, before);
+    toast(`Suggested for CR ${after.cr}: ${describeSuggestion(before, after)}`);
+  });
+  const undo = document.getElementById("undo-suggest");
+  if (previous) {
+    undo.hidden = false;
+    undo.addEventListener("click", () => {
+      renderBuilder(previous, isSaved);
+      toast("Back to your numbers");
+    });
+  }
 }
 
 function updatePreview() {
@@ -477,6 +527,8 @@ function updatePreview() {
   document.getElementById("hp-out").textContent = hitPoints(c);
   document.getElementById("hp-formula").textContent = `(${c.hd_count}d${S.HIT_DIE_BY_SIZE[c.size]}, Con ${signed(mod(c.con))} each)`;
   form.querySelectorAll("[data-mod-for]").forEach((out) => (out.textContent = signed(mod(c[out.dataset.modFor]))));
+  const spells = spellMath(c);
+  document.getElementById("spell-out").textContent = spells ? `Spell save DC ${spells.dc}, ${signed(spells.toHit)} to hit with spell attacks` : "";
 
   const chip = document.getElementById("verdict-chip");
   chip.className = `verdict-chip chip-${result.verdict}`;

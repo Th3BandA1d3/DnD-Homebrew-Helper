@@ -36,5 +36,6 @@ export const GLOSSARY = {
   "Uses per turn": "How many times it uses this attack each turn. More than one adds a Multiattack line. Use 0 for an option it picks instead.",
   "Recharge": "When spent charges come back, such as daily at dawn. For creatures: Recharge 5–6 means roll a d6 each turn, and on a 5 or 6 it can use the power again.",
   "Damage per round": "How much damage it deals in a turn if every attack hits. The CR check uses this.",
+  "Spellcasting": "Spells the creature can cast without a spellbook. Its spell save DC is 8 + its proficiency bonus + the ability's modifier.",
   "Legendary actions": "Extra actions a boss takes at the end of other creatures' turns. Great for solo bosses."
 };

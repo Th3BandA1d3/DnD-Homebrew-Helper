@@ -976,6 +976,24 @@ body:not([data-page="builder"]) .mobile-bar { display: none !important; }
 .attack-row:has(.attack-kind option[value="save"]:checked) .not-save { display: none; }
 .creature-form:has(input[name="edition"][value="2024"]:checked) .only-2014-soft { opacity: 0.55; }
 
+/* Builder: "Suggest stats for this CR" */
+.suggest-box {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px;
+  padding: 14px 16px; border-radius: 12px;
+  border: 1px dashed rgb(255 215 106 / 0.45); background: rgb(255 215 106 / 0.05);
+}
+.suggest-box > div:first-child { flex: 1 1 260px; }
+.suggest-title { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 600; color: #fff; }
+.suggest-title .icon { color: var(--gold); }
+.suggest-actions { display: flex; align-items: center; gap: 14px; }
+.suggest-actions .btn-link { color: var(--link); padding: 10px 4px; }
+
+/* Builder: spellcasting. The spell boxes only show once an ability is picked. */
+.spell-readout { margin: 0 0 12px; flex: 2 1 240px; color: var(--gold-hi); font-weight: 600; }
+.spell-fields { display: grid; gap: 14px; }
+.spell-card:has(.spell-ability option[value=""]:checked) .spell-fields { display: none; }
+.cs-spell-list { margin: -4px 0 6px 18px !important; }
+
 /* The creature stat block (parchment, like the item page) */
 .creature-block .cs-top, .creature-block .cs-details { display: grid; gap: 2px; }
 .cs-line { margin: 0; }
@@ -1031,6 +1049,8 @@ body:not([data-page="builder"]) .mobile-bar { display: none !important; }
   .forge-tab-text small { display: none; }
   .ability-input input { font-size: 18px; min-height: 46px; }
   .attack-row { padding: 12px 12px 14px; }
+  .suggest-actions { width: 100%; }
+  .suggest-actions .btn-ghost { flex: 1 1 auto; min-height: 48px; justify-content: center; }
   .cs-abilities { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }
   .cs-abilities-2024 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cr-gauges { grid-template-columns: minmax(0, 1fr); }
