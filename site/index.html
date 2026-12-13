@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Homebrew Helper</title>
+  <meta name="description" content="Turn homebrew D&amp;D items into balanced, table-ready stat blocks. Free, runs in your browser.">
+  <!-- These lines let phones treat the site like an app: a home-screen icon,
+       a colored status bar, and its own window without the browser's address bar. -->
+  <meta name="theme-color" content="#2a1d14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Homebrew">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- type="module" lets app.js load the other files in js/ with "import". -->
+  <script type="module" src="app.js"></script>
+</head>
+<body data-page="loading">
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">⚒</span>
+      <span>Homebrew Helper</span>
+    </a>
+    <nav>
+      <a href="#/">My items</a>
+      <a href="#/new" class="btn btn-small">New item</a>
+      <a href="#/about">How it works</a>
+    </nav>
+  </header>
+
+  <!-- app.js draws each page (home, builder, about) inside <main>. -->
+  <main id="app" class="page">
+    <section class="loading" aria-live="polite">
+      <span class="loading-mark" aria-hidden="true">⚒</span>
+      <h1>Lighting the forge…</h1>
+      <noscript><p class="lead">Homebrew Helper needs JavaScript turned on to work.</p></noscript>
+    </section>
+  </main>
+
+  <!-- PHONES ONLY: a bar pinned to the bottom of the builder.
+       On a big screen the form and preview sit side by side, so CSS hides it. -->
+  <nav class="mobile-bar" aria-label="Builder">
+    <button type="button" class="mobile-tab" data-show="edit" aria-pressed="true">Edit</button>
+    <button type="button" class="mobile-tab" data-show="preview" aria-pressed="false">
+      <span id="verdict-chip" class="verdict-chip">
+        <span class="light" aria-hidden="true"></span>
+        <span class="chip-text">Preview <small></small></span>
+      </span>
+    </button>
+    <button type="submit" form="item-form" class="btn mobile-save">Save</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <footer class="footer">
+    Built for beginner DMs. Your items are saved on this device only.
+    Rules reference: SRD 5.1 and SRD 5.2.1 by Wizards of the Coast, CC-BY 4.0.
+    <a href="#/about">Credits</a>
+  </footer>
+</body>
+</html>

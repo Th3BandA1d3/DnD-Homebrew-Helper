@@ -1,0 +1,15 @@
+{
+  "name": "homebrew-helper",
+  "version": "0.2.0",
+  "description": "Turn homebrew D&D 5e (2014) and 5.5e (2024) items into balanced, table-ready stat blocks.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000 --directory site"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

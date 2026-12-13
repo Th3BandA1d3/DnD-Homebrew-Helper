@@ -170,7 +170,7 @@ conda-meta/
 .ropeproject
 
 # mkdocs/Zensical documentation
-/site
+# /site  (removed: our website lives in site/)
 
 # mypy
 .mypy_cache/
@@ -225,5 +225,6 @@ __marimo__/
 # Homebrew Helper local database
 homebrew.db
 
-# Built website (made by build.py)
+# Old build output
 _site/
+node_modules/

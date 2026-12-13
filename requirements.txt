@@ -1,3 +1,0 @@
-# The app itself needs nothing beyond Python's standard library.
-# This is only for running the tests:   pip install -r requirements.txt
-pytest>=8.0
