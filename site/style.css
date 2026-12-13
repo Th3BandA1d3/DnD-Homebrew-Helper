@@ -125,6 +125,7 @@ strong { font-weight: 600; }
 .topbar nav a:not(.btn):hover { color: #fff; background: rgb(255 255 255 / 0.06); }
 .topbar nav a[aria-current="page"] { color: var(--gold-hi); background: rgb(255 215 106 / 0.1); }
 .topbar nav .btn { margin: 0 6px; }
+#nav-new { gap: 0.3em; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -902,8 +903,165 @@ body:not([data-page="builder"]) .mobile-bar { display: none !important; }
   .statblock { padding: 30px 18px 22px; }
 }
 
+/* ======================================================================
+   Creatures
+   The creature pages reuse the item look (cards, starters, the parchment
+   stat block). Only the new pieces are styled here.
+   ====================================================================== */
+
+/* Top bar: "How it works" becomes "Help" on small phones (see the phone section). */
+.nav-short { display: none; }
+
+/* Two big tabs to hop between the item forge and the creature forge. */
+.forge-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 22px 0 0; }
+.forge-tab {
+  display: flex; align-items: center; gap: 14px; padding: 14px 18px; min-height: 64px;
+  border-radius: var(--radius); border: 1px solid var(--line); background: rgb(255 255 255 / 0.02);
+  color: var(--text-soft); text-decoration: none;
+  transition: border-color 0.15s, background-color 0.15s, transform 0.2s var(--ease);
+}
+.forge-tab:hover { color: var(--text); border-color: rgb(255 215 106 / 0.45); transform: translateY(-1px); }
+.forge-tab.is-current {
+  color: var(--text); border-color: rgb(255 215 106 / 0.6);
+  background: linear-gradient(90deg, rgb(255 215 106 / 0.12), transparent 80%), var(--surface);
+  box-shadow: inset 0 -3px 0 var(--gold);
+}
+.forge-tab-icon {
+  display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 12px;
+  color: var(--gold); background: rgb(255 215 106 / 0.08); border: 1px solid rgb(255 215 106 / 0.3);
+}
+.forge-tab-icon .icon { width: 22px; height: 22px; }
+.forge-tab-text { display: grid; gap: 2px; min-width: 0; }
+.forge-tab-text strong { font-family: var(--font-display); font-size: 17px; color: #fff; letter-spacing: 0.03em; }
+.forge-tab-text small { font-size: 13px; color: var(--text-dim); }
+
+/* Builder: hit points readout next to the hit dice box */
+.hp-readout { margin: 0 0 12px; color: var(--text-soft); flex: 2 1 220px; }
+.hp-readout strong { font-size: 20px; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+.hp-readout span { color: var(--text-dim); font-size: 13px; }
+
+/* Builder: six ability score boxes */
+.ability-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.ability-cell {
+  display: grid; gap: 6px; justify-items: center; padding: 10px 6px 8px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgb(255 255 255 / 0.025);
+}
+.ability-input { display: grid; justify-items: center; gap: 4px; width: 100%; }
+.ability-name { font: 700 13px var(--font-display); letter-spacing: 0.1em; color: var(--gold-hi); }
+.ability-input input { width: 100%; max-width: 74px; text-align: center; font-size: 20px; font-weight: 600; padding: 8px 4px; }
+.ability-mod { font-weight: 600; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+.save-check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-soft); min-height: 32px; cursor: pointer; }
+.save-check input { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--gold); }
+
+/* Builder: attack rows. Fields that only make sense for one kind of attack hide themselves. */
+.attack-list { display: grid; gap: 14px; }
+.attack-row {
+  display: grid; gap: 12px; margin: 0; min-width: 0;
+  padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 14px; background: rgb(255 255 255 / 0.02);
+}
+.more-attacks summary {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; cursor: pointer;
+  border: 1px dashed var(--line-strong); border-radius: 999px; color: var(--text-soft); font-weight: 600; list-style: none;
+}
+.more-attacks summary::-webkit-details-marker { display: none; }
+.more-attacks summary .icon { color: var(--gold); }
+.more-attacks summary:hover { color: #fff; border-color: rgb(255 215 106 / 0.5); }
+.more-attacks[open] summary { margin-bottom: 14px; }
+.attack-legend { margin: 0; font: 600 12px var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); }
+.attack-row:has(input[name^="attack_name_"]:placeholder-shown):not(:focus-within) { opacity: 0.7; }
+.save-only, .save-only-inline { display: none; }
+.attack-row:has(.attack-kind option[value="save"]:checked) .save-only { display: grid; }
+.attack-row:has(.attack-kind option[value="save"]:checked) .check.save-only { display: flex; }
+.attack-row:has(.attack-kind option[value="save"]:checked) .save-only-inline { display: inline; }
+.attack-row:has(.attack-kind option[value="save"]:checked) .not-save { display: none; }
+.creature-form:has(input[name="edition"][value="2024"]:checked) .only-2014-soft { opacity: 0.55; }
+
+/* Builder: "Suggest stats for this CR" */
+.suggest-box {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px;
+  padding: 14px 16px; border-radius: 12px;
+  border: 1px dashed rgb(255 215 106 / 0.45); background: rgb(255 215 106 / 0.05);
+}
+.suggest-box > div:first-child { flex: 1 1 260px; }
+.suggest-title { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 600; color: #fff; }
+.suggest-title .icon { color: var(--gold); }
+.suggest-actions { display: flex; align-items: center; gap: 14px; }
+.suggest-actions .btn-link { color: var(--link); padding: 10px 4px; }
+
+/* Builder: spellcasting. The spell boxes only show once an ability is picked. */
+.spell-readout { margin: 0 0 12px; flex: 2 1 240px; color: var(--gold-hi); font-weight: 600; }
+.spell-fields { display: grid; gap: 14px; }
+.spell-card:has(.spell-ability option[value=""]:checked) .spell-fields { display: none; }
+.cs-spell-list { margin: -4px 0 6px 18px !important; }
+
+/* The creature stat block (parchment, like the item page) */
+.creature-block .cs-top, .creature-block .cs-details { display: grid; gap: 2px; }
+.cs-line { margin: 0; }
+.cs-line strong { color: var(--paper-head); font-weight: 700; }
+.creature-block .statblock-rule { margin: 12px 0 14px; }
+.cs-abilities { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.cs-ability { display: grid; gap: 1px; }
+.cs-ab-name { font: 700 13px var(--font-display); letter-spacing: 0.08em; color: var(--paper-head); }
+.cs-ab-score { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cs-abilities-2024 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cs-abilities-2024 .cs-ability {
+  grid-template-columns: auto auto 1fr 1fr; align-items: center; gap: 0 8px; padding: 5px 8px; text-align: left;
+  background: rgb(124 88 42 / 0.1); border-radius: 3px;
+}
+.cs-abilities-2024 .cs-ab-score { font-weight: 700; }
+.cs-ab-mod, .cs-ab-save { display: grid; text-align: center; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cs-ab-mod small, .cs-ab-save small { font: 600 9.5px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: #7a6142; }
+.cs-abilities-2024 .is-proficient .cs-ab-save { font-weight: 700; color: var(--paper-head); }
+.cs-section {
+  margin: 18px 0 8px; padding-bottom: 3px; border-bottom: 1px solid var(--rarity-ink);
+  font: 700 19px var(--font-display); letter-spacing: 0.04em; color: var(--rarity-ink);
+}
+.creature-block .statblock-part { margin-bottom: 8px; }
+
+/* The CR check: three gauges */
+.cr-gauges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+.cr-gauge { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgb(255 255 255 / 0.025); min-width: 0; }
+.cr-gauge dt { font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
+.cr-gauge dd { margin: 2px 0 0; display: grid; gap: 2px; }
+.cr-gauge-value { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: #fff; }
+.cr-gauge small { font-size: 12px; color: var(--text-soft); line-height: 1.3; }
+.cr-gauge.is-overall { border-color: var(--tone); background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 16%, transparent), transparent), rgb(255 255 255 / 0.02); }
+.tone-green { --tone: rgb(63 191 106 / 0.6); }
+.tone-amber { --tone: rgb(242 179 61 / 0.7); }
+.tone-red { --tone: rgb(255 98 82 / 0.7); }
+.balance .breakdown { margin: 0 0 16px; }
+.breakdown .pts { white-space: nowrap; }
+
+/* About page: the CR table */
+.about-cr { grid-column: 1 / -1; }
+
+@media (max-width: 960px) {
+  .ability-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .nav-long, .nav-new-long { display: none; }
+  .nav-short { display: inline; }
+  .forge-switch { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .forge-tab { padding: 10px 12px; gap: 10px; min-height: 56px; }
+  .forge-tab-icon { width: 34px; height: 34px; border-radius: 10px; }
+  .forge-tab-text strong { font-size: 15px; }
+  .forge-tab-text small { display: none; }
+  .ability-input input { font-size: 18px; min-height: 46px; }
+  .attack-row { padding: 12px 12px 14px; }
+  .suggest-actions { width: 100%; }
+  .suggest-actions .btn-ghost { flex: 1 1 auto; min-height: 48px; justify-content: center; }
+  .cs-abilities { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }
+  .cs-abilities-2024 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cr-gauges { grid-template-columns: minmax(0, 1fr); }
+  .cr-gauge { display: flex; align-items: baseline; gap: 12px; }
+  .cr-gauge dt { flex: 0 0 76px; }
+  .cr-gauge dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .cs-section { font-size: 17px; }
+}
+
 /* Respect "reduce motion" settings: no twinkling, pulsing or sliding. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .btn:hover, .starter:hover, .item-card:hover { transform: none; }
+  .btn:hover, .starter:hover, .item-card:hover, .forge-tab:hover { transform: none; }
 }

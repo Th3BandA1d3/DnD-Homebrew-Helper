@@ -8,10 +8,13 @@
 
 import * as M from "./js/models.js";
 import * as S from "./js/settings.js";
+import * as CR from "./js/creatures/settings.js";
 import { GLOSSARY } from "./js/glossary.js";
 import { STARTERS } from "./js/starters.js";
 import { SPELL_ROWS, cleanItem, itemFromForm } from "./js/forms.js";
 import { exportItem, preview, starterItem, summaries } from "./js/engine.js";
+import { CATEGORY_ICON, download, esc, forgeSwitch, icon, newId, setMobileTab, setPage, setSaveTarget, toast } from "./ui.js";
+import { showCreatureBuilder, showCreatureHome, showCreatureNotFound } from "./creatures.js";
 
 const STORE_KEY = "homebrew-helper.items"; // where items live in the browser's storage
 
@@ -39,6 +42,9 @@ const app = document.getElementById("app");
 //   #/new?starter=wand a new item from a template
 //   #/item/abc123      a saved item
 //   #/about            how it works
+//   #/creatures        the creature home (see creatures.js)
+//   #/creatures/new?starter=beast   a new creature from a template
+//   #/creature/abc123  a saved creature
 // Using # means GitHub Pages only ever serves one file: index.html.
 // ---------------------------------------------------------------------------
 
@@ -55,23 +61,17 @@ function route() {
     const item = loadItems().find((i) => i.id === path.slice(6));
     if (item) showBuilder(item, true);
     else showNotFound();
+  } else if (path === "/creatures/new") {
+    showCreatureBuilder(null, params.get("starter") || "", params.get("edition") || "2024");
+  } else if (path.startsWith("/creature/")) {
+    if (!showCreatureBuilder(decodeURIComponent(path.slice(10)))) showCreatureNotFound();
+  } else if (path === "/creatures") {
+    showCreatureHome();
   } else if (path === "/about") {
     showAbout();
   } else {
     showHome();
   }
-}
-
-function setPage(name, mainClass) {
-  document.body.dataset.page = name;
-  app.className = mainClass;
-  app.removeAttribute("data-view");
-  // Highlight the top-bar link for the page you're on.
-  const current = { home: "#/", about: "#/about" }[name];
-  document.querySelectorAll(".topbar nav a").forEach((link) => {
-    if (link.getAttribute("href") === current) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  });
 }
 
 // ---------------------------------------------------------------------------
@@ -90,18 +90,9 @@ function saveItems(items) {
   localStorage.setItem(STORE_KEY, JSON.stringify(items));
 }
 
-function newId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-}
-
 // ---------------------------------------------------------------------------
 // Small helpers
 // ---------------------------------------------------------------------------
-
-// Make text safe to put inside HTML (so a name like <b> shows as text).
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-}
 
 // A game term with a tooltip, using definitions from glossary.py.
 function term(name, label) {
@@ -118,52 +109,6 @@ function rarityClass(rarity) {
 
 const rarityLabel = (rarity) => (rarity === "none" ? "Mundane" : rarity);
 const rarityPill = (rarity) => `<span class="rarity-pill ${rarityClass(rarity)}">${esc(rarityLabel(rarity))}</span>`;
-
-// Small line icons drawn for this app (24 x 24 grid, drawn in the text color).
-const ICON_PATHS = {
-  sword: '<path d="M20 4v3L9.5 17.5l-3-3L17 4z"/><path d="M5 13l6 6M7.5 16.5 4 20"/>',
-  shield: '<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M12 7.5v9M8.5 11h7"/>',
-  flask: '<path d="M9.5 3h5M10.5 3v5.5L5.6 17a2.4 2.4 0 0 0 2.1 3.5h8.6a2.4 2.4 0 0 0 2.1-3.5l-4.9-8.5V3"/><path d="M7.4 14.5h9.2"/>',
-  wand: '<path d="M4 20 14 10"/><path d="M17 2.5l1 3.5 3.5 1-3.5 1-1 3.5-1-3.5-3.5-1 3.5-1z"/>',
-  amulet: '<path d="M6 3c0 5 2.5 8 6 9 3.5-1 6-4 6-9"/><path d="M12 12l3 4-3 4.5L9 16z"/>',
-  hammer: '<path d="M11.5 7.5l4-4 5 5-4 4z"/><path d="M14 10 4.5 19.5"/>',
-  ring: '<circle cx="12" cy="14.5" r="5.5"/><path d="M10 5.5 12 3l2 2.5L12 9z"/>',
-  staff: '<path d="M6 21 15 8"/><circle cx="16.5" cy="5.5" r="2.5"/>',
-  rod: '<path d="M4.5 19.5l9-9"/><path d="M13 7l4 4 3-3-4-4z"/>',
-  scroll: '<path d="M8 4h10a2 2 0 0 1 0 4h-2v10a2 2 0 0 1-2 2H6a2 2 0 0 1 0-4h2z"/><path d="M11 10.5h2.5M11 13.5h2.5"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  sparkle: '<path d="M12 3l1.8 5.7 5.7 1.8-5.7 1.8L12 18l-1.8-5.7-5.7-1.8 5.7-1.8z"/>',
-  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
-  upload: '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
-  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-};
-const CATEGORY_ICON = {
-  Weapon: "sword", Armor: "shield", Potion: "flask", Wand: "wand", "Wondrous Item": "amulet",
-  "Mundane Gear": "hammer", Ring: "ring", Staff: "staff", Rod: "rod", Scroll: "scroll",
-};
-function icon(name) {
-  return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name] || ICON_PATHS.amulet}</svg>`;
-}
-
-let toastTimer;
-function toast(message) {
-  const el = document.getElementById("toast");
-  el.textContent = message;
-  el.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (el.hidden = true), 2400);
-}
-
-function download(filename, text, type = "text/plain") {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const link = Object.assign(document.createElement("a"), { href: url, download: filename });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 // ---------------------------------------------------------------------------
 // Home page
@@ -219,6 +164,7 @@ function showHome() {
       </div>
       <div class="hero-art" aria-hidden="true"><img src="icon.svg" alt="" width="196" height="196"></div>
     </section>
+    ${forgeSwitch("items")}
     <section>
       <div class="section-head">
         <div><h2 class="section-title">Start from a template</h2>
@@ -453,6 +399,7 @@ function builderHTML(item, isSaved) {
 
 function showBuilder(item, isSaved) {
   setPage("builder", "builder");
+  setSaveTarget("item-form");
   app.dataset.view = "edit";
   setMobileTab("edit");
   app.innerHTML = builderHTML(item, isSaved);
@@ -530,20 +477,6 @@ function updatePreview() {
   chip.querySelector("small").textContent = result.verdictText;
 }
 
-// Phones: flip between the form and the preview.
-// It only changes data-view on <main>; the CSS does the showing and hiding.
-function setMobileTab(view) {
-  app.dataset.view = view;
-  document.querySelectorAll(".mobile-tab").forEach((tab) =>
-    tab.setAttribute("aria-pressed", tab.dataset.show === view ? "true" : "false"));
-}
-document.querySelectorAll(".mobile-tab").forEach((tab) => {
-  tab.addEventListener("click", () => {
-    setMobileTab(tab.dataset.show);
-    window.scrollTo({ top: 0 });
-  });
-});
-
 // ---------------------------------------------------------------------------
 // About and not-found pages
 // ---------------------------------------------------------------------------
@@ -585,16 +518,33 @@ function showAbout() {
       <p>Everything runs in your browser, and your items are saved on this device only. Nothing is sent to a server.
         Use <strong>Back up all items</strong> on the home page to keep a copy or move items to another device.</p>
     </article>
+    <article class="panel about-cr">
+      <h2 class="panel-title">Creatures and Challenge Rating</h2>
+      <p>Challenge Rating (CR) says how tough a creature is: four characters whose level equals the CR should find it
+        a fair, risky fight. The creature checker works out two numbers and averages them:</p>
+      <ul class="legend">
+        <li><span><strong>Defense</strong>: its hit points pick a CR from the table below, then every 2 points of AC
+          above or below that row's AC moves it one step up or down.</span></li>
+        <li><span><strong>Offense</strong>: its damage per round (if every attack hits) picks a CR, then every 2 points
+          of attack bonus or save DC above or below that row moves it one step.</span></li>
+      </ul>
+      <p>If the average lands 2 steps from the CR you picked, you get an amber light. 3 or more steps is red.
+        You never have to do this math yourself: hit points, to-hit bonuses and save DCs are filled in from the
+        creature's ability scores and CR.</p>
+      <div class="table-wrap"><table class="plain-table"><thead><tr><th>CR</th><th>XP</th><th>Prof.</th><th>AC</th><th>Hit points</th><th>To hit</th><th>Damage / round</th><th>Save DC</th></tr></thead>
+        <tbody>${CR.CR_TABLE.map((r) => `<tr><td>${r.cr}</td><td>${r.xp.toLocaleString("en-US")}</td><td>+${r.pb}</td><td>${r.ac}</td><td>${r.hp[0]}–${r.hp[1]}</td><td>+${r.atk}</td><td>${r.dpr[0]}–${r.dpr[1]}</td><td>${r.dc}</td></tr>`).join("")}</tbody></table></div>
+      <p class="hint">These numbers live in <code>site/js/creatures/settings.js</code>, so they can be tuned after playtesting.</p>
+    </article>
     <article class="panel about-credits">
       <h2 class="panel-title">Credits</h2>
       <p>This app references rules from the System Reference Document 5.1 and 5.2.1 by Wizards of the Coast LLC,
         available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under the
         <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.
         Homebrew Helper is unofficial fan content, not approved or endorsed by Wizards of the Coast.
-        Items you create belong to you.</p>
+        Items and creatures you create belong to you.</p>
     </article>
   </div>
-  <p class="about-cta"><a class="btn btn-lg" href="#/new">${icon("sparkle")} Forge a new item</a></p>`;
+  <p class="about-cta"><a class="btn btn-lg" href="#/new">${icon("sparkle")} Forge a new item</a> <a class="btn btn-outline btn-lg" href="#/creatures/new">${icon("claw")} Forge a creature</a></p>`;
 }
 
 function showNotFound() {
