@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Homebrew logo: HH over a hammer and anvil">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Homebrew logo: HH over a hammer striking an anvil">
   <!-- Homebrew Helper logo. Everything is drawn with shapes (no fonts),
        so it looks the same on every phone. The important parts stay inside
        the middle 80% so Android can crop it into a circle safely. -->
@@ -53,17 +53,33 @@
     <circle cx="40" cy="356" r="2.5" opacity="0.6"/>
   </g>
 
-  <!-- Hammer, tilted, behind the letters -->
-  <g transform="rotate(32 256 250)" stroke="#0a1a45" stroke-opacity="0.35" stroke-width="4">
-    <rect x="243" y="118" width="26" height="262" rx="11" fill="url(#steel)"/>
-    <path fill="url(#steel)" d="M182 62 H330 Q344 62 344 76 V132 Q344 146 330 146 H182 Q168 146 168 132 V76 Q168 62 182 62 Z"/>
-    <rect x="160" y="72" width="14" height="64" rx="5" fill="#e3eeff"/>
-    <rect x="338" y="72" width="14" height="64" rx="5" fill="#e3eeff"/>
-  </g>
-
   <!-- Anvil, behind the letters -->
   <path fill="url(#steel)" stroke="#0a1a45" stroke-opacity="0.35" stroke-width="4" d="M108 318 H396 Q402 318 400 326 Q392 352 352 360 H310 V384 Q310 396 324 404 L352 418 V440 H160 V418 L188 404 Q202 396 202 384 V360 H186 Q140 356 106 330 Q100 318 108 318 Z"/>
   <path fill="#d7e6ff" opacity="0.6" d="M120 318 H396 Q401 318 400 324 L398 330 H116 Q108 322 120 318 Z"/>
+
+  <!-- Hammer mid-strike: the flat face lands on the anvil, sparks fly -->
+  <g transform="translate(367 262) rotate(15)" stroke="#0a1a45" stroke-opacity="0.35" stroke-width="4">
+    <rect x="-300" y="-12" width="268" height="24" rx="11" fill="url(#steel)"/>
+    <rect x="-292" y="-14" width="40" height="28" rx="10" fill="#7a5230"/>
+    <rect x="-50" y="-16" width="14" height="32" rx="4" fill="#e3eeff"/>
+    <path fill="url(#steel)" d="M-14 -74 H14 L38 -30 V48 Q38 58 28 58 H-28 Q-38 58 -38 48 V-30 Z"/>
+    <rect x="-40" y="44" width="80" height="16" rx="5" fill="#e3eeff"/>
+  </g>
+
+  <!-- Swing lines above the hammer head -->
+  <g fill="none" stroke="#cfe3ff" stroke-linecap="round" opacity="0.7">
+    <path d="M318 168 Q384 160 430 198" stroke-width="5"/>
+    <path d="M340 142 Q402 138 446 176" stroke-width="3.5" opacity="0.7"/>
+  </g>
+
+  <!-- Impact sparks where hammer meets anvil -->
+  <g fill="#fff3b0" stroke="#ffd76a" stroke-linecap="round" stroke-width="5">
+    <line x1="404" y1="312" x2="440" y2="294"/>
+    <line x1="404" y1="326" x2="446" y2="332"/>
+    <line x1="398" y1="298" x2="420" y2="268" stroke-width="4"/>
+    <use href="#spark" transform="translate(446 284) scale(12)" stroke="none"/>
+    <use href="#spark" transform="translate(432 352) scale(8)" stroke="none"/>
+  </g>
 
   <!-- Glow, then the shining gold HH in front -->
   <ellipse cx="256" cy="262" rx="190" ry="130" fill="url(#glow)"/>
