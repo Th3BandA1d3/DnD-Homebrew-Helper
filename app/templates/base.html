@@ -4,7 +4,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  {#- These lines let phones treat the site like an app: a home-screen icon,
+      a colored status bar, and its own window without the browser's address bar. -#}
+  <meta name="theme-color" content="#2a1d14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Homebrew">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icon-180.png">
   <title>{% block title %}Homebrew Helper{% endblock %} · Homebrew Helper</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,12 +33,21 @@
       <a href="/about">How it works</a>
     </nav>
   </header>
-  <main class="{% block main_class %}page{% endblock %}">
+  <main class="{% block main_class %}page{% endblock %}" {% block main_attrs %}{% endblock %}>
     {% block content %}{% endblock %}
   </main>
+  {% block after_main %}{% endblock %}
   <footer class="footer">
     Built for beginner DMs. Rules reference: SRD 5.1 and SRD 5.2.1 by Wizards of the Coast, CC-BY 4.0.
     <a href="/about">Credits</a>
   </footer>
+<script>
+  // Tooltips on phones: a dotted word sits inside a form label, and tapping a
+  // label normally jumps to its field. Stop that, and show the definition instead.
+  document.addEventListener("click", (event) => {
+    const term = event.target.closest(".term");
+    if (term) { event.preventDefault(); term.focus(); }
+  });
+</script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 {% import "_macros.html" as m with context %}
 {% block title %}{{ item.display_name }}{% endblock %}
 {% block main_class %}builder{% endblock %}
+{% block main_attrs %}id="builder" data-view="edit"{% endblock %}
 {% block content %}
 
 {#- How the live preview works:
@@ -38,7 +39,7 @@
 
     <label class="field wide">
       <span class="label">Name</span>
-      <input name="name" value="{{ item.name }}" maxlength="60" placeholder="Emberheart Blade" autofocus>
+      <input name="name" value="{{ item.name }}" maxlength="60" placeholder="Emberheart Blade" autocapitalize="words">
     </label>
 
     <div class="row">
@@ -119,7 +120,7 @@
       </label>
       <label class="field small">
         <span class="label">to</span>
-        <input type="number" name="ability_set_to" min="1" max="30" value="{{ item.ability_set_to or '' }}" placeholder="19">
+        <input type="number" inputmode="numeric" name="ability_set_to" min="1" max="30" value="{{ item.ability_set_to or '' }}" placeholder="19">
       </label>
       <label class="field only-2024">
         <span class="label">{{ m.term('Weapon Mastery') }}</span>
@@ -133,7 +134,7 @@
     <div class="row">
       <label class="field small">
         <span class="label">{{ m.term('Charges') }}</span>
-        <input type="number" name="charges" min="0" max="50" value="{{ item.charges }}">
+        <input type="number" inputmode="numeric" name="charges" min="0" max="50" value="{{ item.charges }}">
       </label>
       <label class="field">
         <span class="label">{{ m.term('Recharge', 'Recharges at') }}</span>
@@ -153,12 +154,12 @@
       <tbody>
       {% for s in spell_rows %}
         <tr>
-          <td><input name="spell_name_{{ loop.index0 }}" value="{{ s.name }}" placeholder="{{ ['Fire Bolt','Cure Wounds','Fireball'][loop.index0] }}" aria-label="Spell {{ loop.index }} name"></td>
-          <td><select name="spell_level_{{ loop.index0 }}" aria-label="Spell {{ loop.index }} level">
+          <td data-label="Spell"><input name="spell_name_{{ loop.index0 }}" value="{{ s.name }}" placeholder="{{ ['Fire Bolt','Cure Wounds','Fireball'][loop.index0] }}" aria-label="Spell {{ loop.index }} name"></td>
+          <td data-label="Level"><select name="spell_level_{{ loop.index0 }}" aria-label="Spell {{ loop.index }} level">
             {% for lvl in range(10) %}<option value="{{ lvl }}" {% if s.level == lvl %}selected{% endif %}>{{ 'Cantrip' if lvl == 0 else lvl }}</option>{% endfor %}
           </select></td>
-          <td><input type="number" min="0" max="50" name="spell_cost_{{ loop.index0 }}" value="{{ s.charge_cost }}" aria-label="Spell {{ loop.index }} charge cost"></td>
-          <td><input type="number" min="1" max="30" name="spell_dc_{{ loop.index0 }}" value="{{ s.save_dc or '' }}" placeholder="—" aria-label="Spell {{ loop.index }} save DC"></td>
+          <td data-label="Charge cost"><input type="number" inputmode="numeric" min="0" max="50" name="spell_cost_{{ loop.index0 }}" value="{{ s.charge_cost }}" aria-label="Spell {{ loop.index }} charge cost"></td>
+          <td data-label="Save DC"><input type="number" inputmode="numeric" min="1" max="30" name="spell_dc_{{ loop.index0 }}" value="{{ s.save_dc or '' }}" placeholder="—" aria-label="Spell {{ loop.index }} save DC"></td>
         </tr>
       {% endfor %}
       </tbody>
@@ -183,11 +184,11 @@
     <div class="row">
       <label class="field small">
         <span class="label">Weight (lb)</span>
-        <input type="number" step="0.1" min="0" name="weight_lb" value="{{ item.weight_lb if item.weight_lb is not none else '' }}">
+        <input type="number" inputmode="decimal" step="0.1" min="0" name="weight_lb" value="{{ item.weight_lb if item.weight_lb is not none else '' }}">
       </label>
       <label class="field">
         <span class="label">Price (gp)</span>
-        <input type="number" min="0" name="price_gp" value="{{ item.price_gp if item.price_gp is not none else '' }}" placeholder="see suggestion">
+        <input type="number" inputmode="numeric" min="0" name="price_gp" value="{{ item.price_gp if item.price_gp is not none else '' }}" placeholder="see suggestion">
       </label>
       <label class="field grow">
         <span class="label">Credit line</span>
@@ -211,7 +212,7 @@
   </div>
 </form>
 
-<aside class="live-column">
+<aside class="live-column" id="preview">
   <div id="live" aria-live="polite">
     {% include "partials/live.html" %}
   </div>
@@ -222,4 +223,30 @@
   </form>
   {% endif %}
 </aside>
+{% endblock %}
+
+{% block after_main %}
+{#- PHONES ONLY: a bar pinned to the bottom of the screen.
+    On a big screen the form and preview sit side by side, so CSS hides this bar.
+    On a phone there's no room for both, so the bar lets you flip between
+    "Edit" and "Preview", shows the live verdict, and keeps Save in reach. -#}
+<nav class="mobile-bar" aria-label="Builder">
+  <button type="button" class="mobile-tab" data-show="edit" aria-pressed="true">Edit</button>
+  <button type="button" class="mobile-tab" data-show="preview" aria-pressed="false">
+    {% include "partials/verdict_chip.html" %}
+  </button>
+  <button type="submit" form="item-form" class="btn mobile-save">Save</button>
+</nav>
+<script>
+  // Flip between the form and the preview on phones.
+  // It only changes data-view on <main>; the CSS does the showing and hiding.
+  document.querySelectorAll(".mobile-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.getElementById("builder").dataset.view = tab.dataset.show;
+      document.querySelectorAll(".mobile-tab").forEach((t) =>
+        t.setAttribute("aria-pressed", t === tab ? "true" : "false"));
+      window.scrollTo({ top: 0 });
+    });
+  });
+</script>
 {% endblock %}

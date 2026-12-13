@@ -1,0 +1,8 @@
+{#- The little verdict shown on the phone's bottom bar.
+    When /preview sends it back, oob=True adds hx-swap-oob, which tells HTMX:
+    "this piece isn't for the main panel, put it wherever the element with
+    the same id already is." That's how one answer updates two places. -#}
+<span id="verdict-chip" class="verdict-chip chip-{{ check.verdict }}" {% if oob %}hx-swap-oob="true"{% endif %}>
+  <span class="light" aria-hidden="true"></span>
+  <span class="chip-text">Preview <small>{{ check.verdict_text }}</small></span>
+</span>

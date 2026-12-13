@@ -7,6 +7,7 @@ for that address, FastAPI calls the function and sends back what it returns
 Run it with:   uvicorn app.main:app --reload
 """
 
+import mimetypes
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,6 +28,7 @@ from app.models import ABILITIES, MASTERY_OPTIONS, Category, Edition, Item, Rari
 from app.starters import STARTERS
 
 HERE = Path(__file__).parent
+mimetypes.add_type("application/manifest+json", ".webmanifest")  # the phone "install" file
 
 
 @asynccontextmanager
@@ -140,7 +142,8 @@ def delete_item(item_id: int, session: Session = Depends(get_session)):
 async def preview(request: Request):
     """Called by HTMX as you type. Returns only the preview + checks panel."""
     item = item_from_form(await request.form())
-    return templates.TemplateResponse(request, "partials/live.html", live_context(item))
+    # oob=True also sends the phone bar's verdict chip (see partials/verdict_chip.html).
+    return templates.TemplateResponse(request, "partials/live.html", {**live_context(item), "oob": True})
 
 
 @app.get("/items/{item_id}/export/{fmt}")

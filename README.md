@@ -69,13 +69,41 @@ code file, so you can change something and just refresh the page. Press **Ctrl +
 
 Your saved items live in a file called `homebrew.db` in the project folder. Delete it to start fresh.
 
+### Use it on your phone
+
+The app is built to work on phones too. On a phone, the form and the preview don't fit side by side, so a bar at the
+bottom of the screen lets you flip between **Edit** and **Preview**. It also shows the live verdict light and keeps
+**Save** in reach. Tap any dotted word to read what it means.
+
+<img src="docs/phone.png" alt="The preview on a phone, with the Edit / Preview / Save bar at the bottom" width="300">
+
+To try it on your own phone while the app runs on your computer:
+
+1. Make sure your phone and computer are on the **same Wi-Fi**.
+2. Start the app so other devices can reach it:
+
+   ```bash
+   uvicorn app.main:app --reload --host 0.0.0.0
+   ```
+
+   `--host 0.0.0.0` means "accept visitors from my home network", not just from this computer.
+   (On Windows, click **Allow** if the firewall asks.)
+3. Find your computer's local address. On Windows, run `ipconfig` and look for **IPv4 Address**. On a Mac, open
+   System Settings > Wi-Fi > Details. It looks like `192.168.1.23`.
+4. On your phone, open `http://192.168.1.23:8000`, using your own number.
+5. Optional: add it to your home screen so it opens like an app. On an iPhone, tap Share and then
+   **Add to Home Screen**. On Android, tap the menu and then **Add to Home screen** or **Install app**.
+
+This only works while your computer is running the app. Putting it online so it works anywhere is planned for
+Phase 3 (hosting).
+
 ### Run the tests
 
 ```bash
 pytest
 ```
 
-You should see something like `72 passed`. Run this after every change: if a test fails, it tells you exactly
+You should see something like `74 passed`. Run this after every change: if a test fails, it tells you exactly
 which rule or page broke.
 
 ---
@@ -143,6 +171,7 @@ This covers Phase 0 (setup) and Phase 1 (MVP item builder) from the project outl
 - Plain-language tooltips on game terms (hover the dotted words)
 - Six starter templates, including mundane gear
 - Save, edit, and delete items
+- Works on phones: Edit / Preview switcher, live verdict bar, touch-sized fields, add to home screen
 - Export as Markdown, plain text, or JSON (blocked only by errors, never by warnings)
 - Suggested price and character level, following the chosen edition
 

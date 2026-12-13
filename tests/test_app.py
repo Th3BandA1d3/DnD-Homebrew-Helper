@@ -84,3 +84,21 @@ def test_bad_numbers_never_crash(client):
     page = client.post("/preview", data={"attack_bonus": "lots", "charges": "-4", "spell_name_0": "Light",
                                          "spell_level_0": "99", "rarity": "nonsense"})
     assert page.status_code == 200
+
+
+def test_phone_bar_and_verdict_chip(client):
+    """The builder page has the phone bar, and each live update also refreshes its verdict chip."""
+    page = client.get("/items/new?starter=weapon")
+    assert 'class="mobile-bar"' in page.text and 'id="verdict-chip"' in page.text
+    assert 'hx-swap-oob' not in page.text  # only live updates swap it
+
+    live = client.post("/preview", data={"name": "Big Stick", "category": "Weapon", "rarity": "Common",
+                                         "attack_bonus": "3"})
+    assert 'id="verdict-chip"' in live.text and 'hx-swap-oob="true"' in live.text
+    assert "Likely unbalanced" in live.text
+
+
+def test_home_screen_files(client):
+    manifest = client.get("/static/manifest.webmanifest")
+    assert manifest.status_code == 200 and manifest.json()["short_name"] == "Homebrew"
+    assert client.get("/static/icon-192.png").status_code == 200
