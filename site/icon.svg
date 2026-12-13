@@ -1,15 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="0" fill="#2a1d14"/>
-  <circle cx="256" cy="256" r="190" fill="#8c2f1e"/>
-  <circle cx="256" cy="256" r="190" fill="none" stroke="#f3e6cf" stroke-opacity="0.25" stroke-width="10"/>
-  <!-- a hammer over an anvil: the "item forge" -->
-  <g fill="#fff8ef">
-    <rect x="150" y="300" width="212" height="34" rx="8"/>
-    <path d="M182 334h148l-22 40h-104z"/>
-    <rect x="226" y="374" width="60" height="20" rx="4"/>
-    <g transform="rotate(-35 256 210)">
-      <rect x="244" y="150" width="24" height="150" rx="8"/>
-      <rect x="196" y="126" width="120" height="50" rx="10"/>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Homebrew logo: HH over a hammer and anvil">
+  <!-- Homebrew Helper logo. Everything is drawn with shapes (no fonts),
+       so it looks the same on every phone. The important parts stay inside
+       the middle 80% so Android can crop it into a circle safely. -->
+  <defs>
+    <!-- Night-sky fantasy blue -->
+    <radialGradient id="sky" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#2f6fd6"/>
+      <stop offset="0.55" stop-color="#173f8f"/>
+      <stop offset="1" stop-color="#0a1a45"/>
+    </radialGradient>
+    <!-- Soft glow behind the letters -->
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#9fd0ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Shining gold for the HH -->
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8dc"/>
+      <stop offset="0.45" stop-color="#ffd76a"/>
+      <stop offset="1" stop-color="#e0a22c"/>
+    </linearGradient>
+    <!-- Moonlit steel for the hammer and anvil -->
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a9c8f5"/>
+      <stop offset="1" stop-color="#4f7fcf"/>
+    </linearGradient>
+    <!-- A four-pointed sparkle, reused for every star -->
+    <path id="spark" d="M0 -1 C0.12 -0.12 0.12 -0.12 1 0 C0.12 0.12 0.12 0.12 0 1 C-0.12 0.12 -0.12 0.12 -1 0 C-0.12 -0.12 -0.12 -0.12 0 -1 Z"/>
+    <!-- One serif letter H, 120 wide and 170 tall -->
+    <path id="H" d="M0 0 H52 V12 H40 V72 H80 V12 H68 V0 H120 V12 H108 V158 H120 V170 H68 V158 H80 V96 H40 V158 H52 V170 H0 V158 H12 V12 H0 Z"/>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" fill="url(#sky)"/>
+
+  <!-- Shining stars -->
+  <g fill="#ffffff">
+    <use href="#spark" transform="translate(92 96) scale(22)"/>
+    <use href="#spark" transform="translate(418 82) scale(16)" opacity="0.9"/>
+    <use href="#spark" transform="translate(438 238) scale(11)" opacity="0.8"/>
+    <use href="#spark" transform="translate(70 262) scale(10)" opacity="0.75"/>
+    <use href="#spark" transform="translate(150 52) scale(8)" opacity="0.7"/>
+    <use href="#spark" transform="translate(356 140) scale(7)" opacity="0.65"/>
+    <use href="#spark" transform="translate(452 410) scale(9)" opacity="0.6"/>
+    <circle cx="262" cy="58" r="3.5"/>
+    <circle cx="318" cy="96" r="2.5" opacity="0.8"/>
+    <circle cx="186" cy="120" r="2.5" opacity="0.7"/>
+    <circle cx="48" cy="170" r="3" opacity="0.8"/>
+    <circle cx="470" cy="160" r="2.5" opacity="0.7"/>
+    <circle cx="120" cy="190" r="2" opacity="0.6"/>
+    <circle cx="398" cy="196" r="2" opacity="0.6"/>
+    <circle cx="40" cy="356" r="2.5" opacity="0.6"/>
+  </g>
+
+  <!-- Hammer, tilted, behind the letters -->
+  <g transform="rotate(32 256 250)" stroke="#0a1a45" stroke-opacity="0.35" stroke-width="4">
+    <rect x="243" y="118" width="26" height="262" rx="11" fill="url(#steel)"/>
+    <path fill="url(#steel)" d="M182 62 H330 Q344 62 344 76 V132 Q344 146 330 146 H182 Q168 146 168 132 V76 Q168 62 182 62 Z"/>
+    <rect x="160" y="72" width="14" height="64" rx="5" fill="#e3eeff"/>
+    <rect x="338" y="72" width="14" height="64" rx="5" fill="#e3eeff"/>
+  </g>
+
+  <!-- Anvil, behind the letters -->
+  <path fill="url(#steel)" stroke="#0a1a45" stroke-opacity="0.35" stroke-width="4" d="M108 318 H396 Q402 318 400 326 Q392 352 352 360 H310 V384 Q310 396 324 404 L352 418 V440 H160 V418 L188 404 Q202 396 202 384 V360 H186 Q140 356 106 330 Q100 318 108 318 Z"/>
+  <path fill="#d7e6ff" opacity="0.6" d="M120 318 H396 Q401 318 400 324 L398 330 H116 Q108 322 120 318 Z"/>
+
+  <!-- Glow, then the shining gold HH in front -->
+  <ellipse cx="256" cy="262" rx="190" ry="130" fill="url(#glow)"/>
+  <g fill="url(#gold)" stroke="#5a3a08" stroke-width="5" stroke-linejoin="round">
+    <use href="#H" transform="translate(116 178)"/>
+    <use href="#H" transform="translate(276 178)"/>
   </g>
 </svg>

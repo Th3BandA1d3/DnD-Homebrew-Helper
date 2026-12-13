@@ -5,6 +5,12 @@ Turn your homebrew D&D items into balanced, table-ready stat blocks.
 **Use it now: https://th3banda1d3.github.io/DnD-Homebrew-Helper/** (works on phones too, and you can add it to your
 home screen).
 
+<img src="docs/home-screen.png" alt="The Homebrew app icon on iPhone and Android home screens" width="420">
+
+To add it to your phone: on an iPhone, open the link in Safari, tap **Share**, then **Add to Home Screen**. On
+Android, open it in Chrome, tap the **⋮** menu, then **Add to Home screen** (or **Install app**). It appears as
+**Homebrew** and opens full-screen like an app.
+
 Homebrew Helper is a free web app for **beginner Dungeon Masters**. You describe a magic item (or a piece of
 ordinary gear), and it:
 
@@ -58,6 +64,8 @@ site/                  The whole website. GitHub Pages publishes this folder as-
     render.js          Writes the preview and balance panel as HTML.
     starters.js        The starter templates (+X weapon, wand, potion...).
     glossary.js        Plain-language definitions shown when you tap or hover a term.
+  icon.svg             The HH logo, drawn with shapes. icon-*.png are made from it.
+  manifest.webmanifest Tells phones the app's name (Homebrew), icon, and colors.
 tests/                 Automated tests (run with `npm test`)
 .github/workflows/     Tests and publishes the site automatically
 ```
