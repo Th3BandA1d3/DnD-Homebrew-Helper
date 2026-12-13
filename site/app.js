@@ -26,7 +26,9 @@ const META = {
   abilities: M.ABILITIES,
   spell_rows: SPELL_ROWS,
   glossary: GLOSSARY,
-  starters: Object.entries(STARTERS).map(([key, s]) => ({ key, label: s.label, blurb: s.blurb, icon: s.icon })),
+  starters: Object.entries(STARTERS).map(([key, s]) => ({
+    key, label: s.label, blurb: s.blurb, icon: s.icon, rarity: s.fields.rarity || "none", category: s.fields.category,
+  })),
 };
 
 const app = document.getElementById("app");
@@ -64,6 +66,12 @@ function setPage(name, mainClass) {
   document.body.dataset.page = name;
   app.className = mainClass;
   app.removeAttribute("data-view");
+  // Highlight the top-bar link for the page you're on.
+  const current = { home: "#/", about: "#/about" }[name];
+  document.querySelectorAll(".topbar nav a").forEach((link) => {
+    if (link.getAttribute("href") === current) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -108,6 +116,37 @@ function rarityClass(rarity) {
   return "rarity-" + String(rarity).toLowerCase().replace(/ /g, "-");
 }
 
+const rarityLabel = (rarity) => (rarity === "none" ? "Mundane" : rarity);
+const rarityPill = (rarity) => `<span class="rarity-pill ${rarityClass(rarity)}">${esc(rarityLabel(rarity))}</span>`;
+
+// Small line icons drawn for this app (24 x 24 grid, drawn in the text color).
+const ICON_PATHS = {
+  sword: '<path d="M20 4v3L9.5 17.5l-3-3L17 4z"/><path d="M5 13l6 6M7.5 16.5 4 20"/>',
+  shield: '<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M12 7.5v9M8.5 11h7"/>',
+  flask: '<path d="M9.5 3h5M10.5 3v5.5L5.6 17a2.4 2.4 0 0 0 2.1 3.5h8.6a2.4 2.4 0 0 0 2.1-3.5l-4.9-8.5V3"/><path d="M7.4 14.5h9.2"/>',
+  wand: '<path d="M4 20 14 10"/><path d="M17 2.5l1 3.5 3.5 1-3.5 1-1 3.5-1-3.5-3.5-1 3.5-1z"/>',
+  amulet: '<path d="M6 3c0 5 2.5 8 6 9 3.5-1 6-4 6-9"/><path d="M12 12l3 4-3 4.5L9 16z"/>',
+  hammer: '<path d="M11.5 7.5l4-4 5 5-4 4z"/><path d="M14 10 4.5 19.5"/>',
+  ring: '<circle cx="12" cy="14.5" r="5.5"/><path d="M10 5.5 12 3l2 2.5L12 9z"/>',
+  staff: '<path d="M6 21 15 8"/><circle cx="16.5" cy="5.5" r="2.5"/>',
+  rod: '<path d="M4.5 19.5l9-9"/><path d="M13 7l4 4 3-3-4-4z"/>',
+  scroll: '<path d="M8 4h10a2 2 0 0 1 0 4h-2v10a2 2 0 0 1-2 2H6a2 2 0 0 1 0-4h2z"/><path d="M11 10.5h2.5M11 13.5h2.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  sparkle: '<path d="M12 3l1.8 5.7 5.7 1.8-5.7 1.8L12 18l-1.8-5.7-5.7-1.8 5.7-1.8z"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  upload: '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+};
+const CATEGORY_ICON = {
+  Weapon: "sword", Armor: "shield", Potion: "flask", Wand: "wand", "Wondrous Item": "amulet",
+  "Mundane Gear": "hammer", Ring: "ring", Staff: "staff", Rod: "rod", Scroll: "scroll",
+};
+function icon(name) {
+  return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name] || ICON_PATHS.amulet}</svg>`;
+}
+
 let toastTimer;
 function toast(message) {
   const el = document.getElementById("toast");
@@ -132,51 +171,94 @@ function download(filename, text, type = "text/plain") {
 
 function showHome() {
   setPage("home", "page");
-  const list = summaries(loadItems());
+  const saved = loadItems();
+  const list = summaries(saved);
   const starters = META.starters.map((s) => `
-    <a class="starter" href="#/new?starter=${s.key}">
-      <span class="starter-icon" aria-hidden="true">${s.icon}</span>
+    <a class="starter ${rarityClass(s.rarity)}" href="#/new?starter=${s.key}">
+      <span class="starter-icon">${icon(CATEGORY_ICON[s.category])}</span>
+      ${rarityPill(s.rarity)}
       <span class="starter-label">${esc(s.label)}</span>
       <span class="starter-blurb">${esc(s.blurb)}</span>
+      <span class="starter-go" aria-hidden="true">Use template ${icon("arrow")}</span>
     </a>`).join("");
   const rows = list.length
-    ? `<ul class="item-list">${list.map((s) => `
-        <li><a class="item-row ${s.rarityClass}" href="#/item/${encodeURIComponent(s.id)}">
-          <span class="light light-${s.verdict}" title="${esc(s.verdictText)}"></span>
+    ? `<ul class="item-list">${list.map((s, i) => {
+        const item = M.makeItem(saved[i]);
+        return `
+        <li><a class="item-card ${s.rarityClass}" href="#/item/${encodeURIComponent(s.id)}">
+          <span class="item-icon">${icon(CATEGORY_ICON[item.category])}</span>
           <span class="item-name">${esc(s.name)}</span>
-          <span class="item-meta">${esc(s.subtitle)}</span>
-          <span class="item-verdict">${esc(s.verdictText)}</span>
-        </a></li>`).join("")}</ul>`
-    : `<p class="empty">No saved items yet. Pick a template above to make your first one.</p>`;
+          <span class="item-meta">${esc(item.category)} · ${esc(item.edition)} rules</span>
+          <span class="item-tags">
+            ${rarityPill(item.rarity)}
+            <span class="item-verdict"><span class="light light-${s.verdict}" aria-hidden="true"></span>${esc(s.verdictText)}</span>
+          </span>
+        </a></li>`;
+      }).join("")}</ul>`
+    : `<div class="empty-state">
+        <span class="empty-icon">${icon("sparkle")}</span>
+        <p class="empty-title">No saved items yet</p>
+        <p class="empty">Pick a template above to make your first one.</p>
+      </div>`;
 
   app.innerHTML = `
-    <section class="hero">
-      <p class="eyebrow">Item forge</p>
-      <h1>Turn your homebrew items into table-ready stat blocks.</h1>
-      <p class="lead">Describe an item, and Homebrew Helper checks its balance against the official rarity
-        guidelines, explains anything that looks off in plain words, and formats a clean stat block for
-        2014 (5e) or 2024 (5.5e) rules.</p>
+    <section class="hero hero-home">
+      <div class="hero-copy">
+        <p class="eyebrow">Magic item forge · 5e and 5.5e</p>
+        <h1>Turn your homebrew items into <span class="nowrap">table-ready</span> stat blocks.</h1>
+        <p class="lead">Describe an item, and Homebrew Helper checks its balance against the official rarity
+          guidelines, explains anything that looks off in plain words, and formats a clean stat block for
+          2014 (5e) or 2024 (5.5e) rules.</p>
+        <div class="hero-actions">
+          <a class="btn btn-lg" href="#/new">${icon("sparkle")} Forge a new item</a>
+          <a class="btn btn-outline btn-lg" href="#/about">How it works</a>
+        </div>
+        <ul class="hero-points">
+          <li>Balance check</li><li>Plain-word advice</li><li>Markdown export</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true"><img src="icon.svg" alt="" width="196" height="196"></div>
     </section>
     <section>
-      <h2 class="section-title">Start from a template</h2>
+      <div class="section-head">
+        <div><h2 class="section-title">Start from a template</h2>
+          <p class="section-sub">Pick a ready-made item, then change anything you like.</p></div>
+      </div>
       <div class="starter-grid">${starters}
         <a class="starter starter-blank" href="#/new">
-          <span class="starter-icon" aria-hidden="true">＋</span>
+          <span class="starter-icon">${icon("plus")}</span>
           <span class="starter-label">Blank item</span>
           <span class="starter-blurb">Start from scratch.</span>
+          <span class="starter-go" aria-hidden="true">Start blank ${icon("arrow")}</span>
         </a>
       </div>
     </section>
     <section>
-      <h2 class="section-title">My items</h2>
-      ${rows}
-      <div class="backup-row">
-        <button type="button" class="btn-ghost" id="backup" ${list.length ? "" : "disabled"}>Back up all items</button>
-        <label class="btn-ghost">Restore from a backup<input type="file" id="restore" accept="application/json,.json" hidden></label>
+      <div class="section-head">
+        <div><h2 class="section-title">My items</h2>
+          <p class="section-sub">Tap an item to edit it, export it, or check its balance again.</p></div>
+        ${list.length ? `<span class="count-badge">${list.length} saved</span>` : ""}
       </div>
-      <p class="hint">Items are saved in this browser on this device. Back them up to move them to another phone or computer.</p>
+      ${rows}
+      <div class="data-panel">
+        <div>
+          <p class="data-title">Your items stay on this device</p>
+          <p class="hint">Items are saved in this browser on this device. Back them up to move them to another phone or computer.</p>
+        </div>
+        <div class="backup-row">
+          <button type="button" class="btn-ghost" id="backup" ${list.length ? "" : "disabled"}>${icon("download")} Back up all items</button>
+          <label class="btn-ghost" id="restore-label" tabindex="0" role="button">${icon("upload")} Restore from a backup<input type="file" id="restore" accept="application/json,.json" hidden></label>
+        </div>
+      </div>
     </section>`;
 
+  // The restore "button" is a label around a hidden file picker; let the keyboard open it too.
+  document.getElementById("restore-label").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      document.getElementById("restore").click();
+    }
+  });
   document.getElementById("backup").addEventListener("click", () => {
     download("homebrew-items-backup.json", JSON.stringify(loadItems(), null, 2), "application/json");
   });
@@ -236,7 +318,7 @@ function builderHTML(item, isSaved) {
       <p class="eyebrow">${isSaved ? "Editing" : "New item"}</p>
       <h1>${isSaved ? esc(item.name || "Untitled item") : "Build a homebrew item"}</h1>
     </div>
-    <div class="form-actions"><button type="submit" class="btn">Save item</button></div>
+    <div class="form-actions"><button type="submit" class="btn">${icon("check")} Save item</button></div>
   </div>
 
   <fieldset class="card">
@@ -351,18 +433,19 @@ function builderHTML(item, isSaved) {
   <fieldset class="card export-card">
     <legend>Export</legend>
     <div class="export-buttons">
-      <button type="button" class="btn-ghost" data-export="md">Download Markdown</button>
-      <button type="button" class="btn-ghost" data-export="txt">Download text</button>
-      <button type="button" class="btn-ghost" data-export="json">Download JSON</button>
-      <button type="button" class="btn-ghost" data-copy="md">Copy Markdown</button>
+      <button type="button" class="btn-ghost" data-export="md">${icon("download")} Markdown</button>
+      <button type="button" class="btn-ghost" data-export="txt">${icon("download")} Text</button>
+      <button type="button" class="btn-ghost" data-export="json">${icon("download")} JSON</button>
+      <button type="button" class="btn-ghost" data-copy="md">${icon("copy")} Copy Markdown</button>
     </div>
     <div id="export-errors"></div>
   </fieldset>
 
-  <div class="form-foot"><button type="submit" class="btn">Save item</button></div>
+  <div class="form-foot"><button type="submit" class="btn">${icon("check")} Save item</button></div>
 </form>
 
 <aside class="live-column" id="preview">
+  <p class="live-caption"><span class="live-dot" aria-hidden="true"></span>Live preview <span>updates as you type</span></p>
   <div id="live" aria-live="polite"></div>
   ${isSaved ? `<p class="delete-form"><button type="button" class="btn-link danger" id="delete">Delete this item</button></p>` : ""}
 </aside>`;
@@ -470,42 +553,55 @@ function showAbout() {
   const bands = S.RARITY_BANDS.map(([low, rarity]) => [low, rarity, S.SUGGESTED_LEVEL[rarity]]).map(([low, rarity, level], i) => {
     const next = S.RARITY_BANDS[i + 1];
     const range = next ? `${low} to under ${next[0]}` : `${low}+`;
-    return `<tr><td>${range}</td><td>${rarity}</td><td>${level}</td></tr>`;
+    return `<tr><td>${range}</td><td>${rarityPill(rarity)}</td><td>${level}</td></tr>`;
   }).join("");
   app.innerHTML = `
-  <section class="hero narrow">
-    <p class="eyebrow">How it works</p>
-    <h1>A helper, never a gatekeeper.</h1>
-    <p class="lead">Homebrew is creative. The checker gives advice; you make the call.</p>
-    <h2 class="section-title">The power score</h2>
-    <p>Every mechanic adds points, and limits take some away. One point is roughly one step of rarity:
-      a +1 weapon scores about 1 (Uncommon), a +2 weapon about 2 (Rare). The total lands in a rarity band,
-      and if that band doesn't match the rarity you picked, the checker tells you why and what to try.</p>
-    <table class="plain-table"><thead><tr><th>Score</th><th>Fits</th><th>Suggested level</th></tr></thead><tbody>${bands}</tbody></table>
-    <p class="hint">All point values live in <code>site/js/settings.js</code>, so they can be tuned after playtesting.</p>
-    <h2 class="section-title">What the colors mean</h2>
-    <ul class="legend">
-      <li><span class="light light-green"></span> <span><strong>Looks balanced</strong>: only tips, or nothing at all.</span></li>
-      <li><span class="light light-amber"></span> <span><strong>Worth a second look</strong>: something might be off.</span></li>
-      <li><span class="light light-red"></span> <span><strong>Likely unbalanced</strong>, or an error that stops export.</span></li>
-    </ul>
-    <h2 class="section-title">Where your items live</h2>
-    <p>Everything runs in your browser, and your items are saved on this device only. Nothing is sent to a server.
-      Use <strong>Back up all items</strong> on the home page to keep a copy or move items to another device.</p>
-    <h2 class="section-title">Credits</h2>
-    <p>This app references rules from the System Reference Document 5.1 and 5.2.1 by Wizards of the Coast LLC,
-      available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under the
-      <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.
-      Homebrew Helper is unofficial fan content, not approved or endorsed by Wizards of the Coast.
-      Items you create belong to you.</p>
-  </section>`;
+  <section class="hero hero-slim">
+    <div class="hero-copy">
+      <p class="eyebrow">How it works</p>
+      <h1>A helper, never a gatekeeper.</h1>
+      <p class="lead">Homebrew is creative. The checker gives advice; you make the call.</p>
+    </div>
+  </section>
+  <div class="about-grid">
+    <article class="panel about-score">
+      <h2 class="panel-title">The power score</h2>
+      <p>Every mechanic adds points, and limits take some away. One point is roughly one step of rarity:
+        a +1 weapon scores about 1 (Uncommon), a +2 weapon about 2 (Rare). The total lands in a rarity band,
+        and if that band doesn't match the rarity you picked, the checker tells you why and what to try.</p>
+      <div class="table-wrap"><table class="plain-table"><thead><tr><th>Score</th><th>Fits</th><th>Suggested level</th></tr></thead><tbody>${bands}</tbody></table></div>
+      <p class="hint">All point values live in <code>site/js/settings.js</code>, so they can be tuned after playtesting.</p>
+    </article>
+    <article class="panel">
+      <h2 class="panel-title">What the colors mean</h2>
+      <ul class="legend">
+        <li><span class="light light-green"></span> <span><strong>Looks balanced</strong>: only tips, or nothing at all.</span></li>
+        <li><span class="light light-amber"></span> <span><strong>Worth a second look</strong>: something might be off.</span></li>
+        <li><span class="light light-red"></span> <span><strong>Likely unbalanced</strong>, or an error that stops export.</span></li>
+      </ul>
+    </article>
+    <article class="panel">
+      <h2 class="panel-title">Where your items live</h2>
+      <p>Everything runs in your browser, and your items are saved on this device only. Nothing is sent to a server.
+        Use <strong>Back up all items</strong> on the home page to keep a copy or move items to another device.</p>
+    </article>
+    <article class="panel about-credits">
+      <h2 class="panel-title">Credits</h2>
+      <p>This app references rules from the System Reference Document 5.1 and 5.2.1 by Wizards of the Coast LLC,
+        available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under the
+        <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.
+        Homebrew Helper is unofficial fan content, not approved or endorsed by Wizards of the Coast.
+        Items you create belong to you.</p>
+    </article>
+  </div>
+  <p class="about-cta"><a class="btn btn-lg" href="#/new">${icon("sparkle")} Forge a new item</a></p>`;
 }
 
 function showNotFound() {
   setPage("home", "page");
-  app.innerHTML = `<section class="hero narrow"><h1>Item not found</h1>
+  app.innerHTML = `<section class="hero hero-slim"><div class="hero-copy"><p class="eyebrow">Lost in the mists</p><h1>Item not found</h1>
     <p class="lead">It may have been deleted, or saved on a different device.</p>
-    <p><a class="btn" href="#/">Back to my items</a></p></section>`;
+    <div class="hero-actions"><a class="btn" href="#/">Back to my items</a></div></div></section>`;
 }
 
 // ---------------------------------------------------------------------------
