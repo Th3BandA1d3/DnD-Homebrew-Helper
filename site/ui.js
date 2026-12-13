@@ -84,9 +84,14 @@ export function setPage(name, mainClass, section = "items") {
     if (link.getAttribute("href") === current) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
+  // The "New" button. Checked before use: a phone may still show an older copy of
+  // index.html for a while after an update, and a missing button must never stop the app.
   const newButton = document.getElementById("nav-new");
-  newButton.href = section === "creatures" ? "#/creatures/new" : "#/new";
-  newButton.querySelector(".nav-new-what").textContent = section === "creatures" ? "creature" : "item";
+  if (newButton) {
+    newButton.href = section === "creatures" ? "#/creatures/new" : "#/new";
+    const what = newButton.querySelector(".nav-new-what");
+    if (what) what.textContent = section === "creatures" ? "creature" : "item";
+  }
 }
 
 // Phones: flip between the form and the preview.
@@ -118,5 +123,5 @@ export function forgeSwitch(current) {
 
 /** Point the phone bar's Save button at the form on this page. */
 export function setSaveTarget(formId) {
-  document.querySelector(".mobile-save").setAttribute("form", formId);
+  document.querySelector(".mobile-save")?.setAttribute("form", formId);
 }
