@@ -913,7 +913,7 @@ body:not([data-page="builder"]) .mobile-bar { display: none !important; }
 .nav-short { display: none; }
 
 /* Two big tabs to hop between the item forge and the creature forge. */
-.forge-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 22px 0 0; }
+.forge-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 22px 0 0; }
 .forge-tab {
   display: flex; align-items: center; gap: 14px; padding: 14px 18px; min-height: 64px;
   border-radius: var(--radius); border: 1px solid var(--line); background: rgb(255 255 255 / 0.02);
@@ -1042,7 +1042,7 @@ body:not([data-page="builder"]) .mobile-bar { display: none !important; }
 @media (max-width: 640px) {
   .nav-long, .nav-new-long { display: none; }
   .nav-short { display: inline; }
-  .forge-switch { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .forge-switch { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
   .forge-tab { padding: 10px 12px; gap: 10px; min-height: 56px; }
   .forge-tab-icon { width: 34px; height: 34px; border-radius: 10px; }
   .forge-tab-text strong { font-size: 15px; }
@@ -1065,3 +1065,219 @@ body:not([data-page="builder"]) .mobile-bar { display: none !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .btn:hover, .starter:hover, .item-card:hover, .forge-tab:hover { transform: none; }
 }
+
+/* =====================================================================
+   Campaign notebook (campaigns.js)
+   Reuses the cards, panels and parchment page from items and creatures,
+   and adds: the tab bar, the timeline, fight difficulty, and DM secrets.
+   ===================================================================== */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Campaign list on the campaign home page */
+.campaign-card { grid-template-areas: "icon name" "icon meta" "pitch pitch" "tags tags"; grid-template-rows: auto auto auto 1fr; }
+.campaign-card .item-tags { align-self: end; }
+.campaign-pitch {
+  grid-area: pitch; margin-top: 10px; font-family: var(--font-book); font-style: italic; font-size: 16.5px;
+  line-height: 1.4; color: var(--text-soft);
+}
+.campaign-counts { font-size: 13px; color: var(--text-dim); }
+
+/* One campaign: hero, tabs and the "Ready to play?" side panel */
+.campaign-hero .eyebrow a { color: inherit; text-decoration: none; }
+.campaign-hero .eyebrow a:hover { color: var(--gold-hi); }
+.campaign-hero .lead { font-family: var(--font-book); font-style: italic; font-size: 20px; }
+.campaign-setting { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; font-size: 14px; color: var(--text-dim); }
+.campaign-setting .icon { width: 16px; height: 16px; color: var(--gold); }
+
+.export-menu { position: relative; }
+.export-menu summary { list-style: none; }
+.export-menu summary::-webkit-details-marker { display: none; }
+.export-menu-list {
+  position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; display: grid; gap: 6px; min-width: 290px;
+  padding: 10px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface-2); box-shadow: var(--shadow);
+}
+.export-menu-list .btn-ghost { justify-content: flex-start; text-align: left; flex-wrap: wrap; }
+.export-menu-list small { color: var(--text-dim); font-size: 12px; }
+
+.campaign-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; margin-top: 24px;
+}
+.campaign-side { position: sticky; top: 86px; }
+.campaign-tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding: 4px; margin-bottom: 6px;
+  border-radius: 14px; border: 1px solid var(--line); background: rgb(255 255 255 / 0.02);
+  scrollbar-width: none;
+}
+.campaign-tabs::-webkit-scrollbar { display: none; }
+.campaign-tab {
+  display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 44px; padding: 8px 14px;
+  border-radius: 10px; color: var(--text-soft); text-decoration: none; font-weight: 500; font-size: 14.5px;
+}
+.campaign-tab .icon { width: 18px; height: 18px; }
+.campaign-tab:hover { color: #fff; background: rgb(255 255 255 / 0.04); }
+.campaign-tab.is-current {
+  color: #fff; background: linear-gradient(180deg, #213677, #182a5e);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 -2px 0 var(--gold);
+}
+.campaign-tab.is-current .icon { color: var(--gold); }
+.tab-head { margin-top: 22px; align-items: center; }
+.tab-head .btn { flex: none; }
+
+.ready-bar { height: 8px; border-radius: 99px; background: rgb(255 255 255 / 0.06); overflow: hidden; margin: -4px 0 18px; }
+.ready-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold-deep), var(--gold-hi)); transition: width 0.4s var(--ease); }
+.campaign-check .finding-fix a { font-weight: 600; }
+
+/* Overview tab */
+.count-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.count-tile {
+  display: grid; justify-items: start; gap: 2px; padding: 14px; border-radius: 14px; text-decoration: none;
+  border: 1px solid var(--line); box-shadow: inset 0 3px 0 var(--rarity);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rarity) 10%, transparent), transparent 70%), var(--surface);
+  color: var(--text-soft); transition: transform 0.2s var(--ease), border-color 0.2s;
+}
+.count-tile:hover { color: #fff; transform: translateY(-2px); border-color: color-mix(in srgb, var(--rarity) 50%, transparent); }
+.count-tile-icon .icon { width: 20px; height: 20px; color: color-mix(in srgb, var(--rarity) 55%, white); }
+.count-tile strong { font-family: var(--font-display); font-size: 26px; color: #fff; line-height: 1.1; }
+.count-tile small { font-size: 13px; }
+.overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 18px; }
+.overview-grid .panel { padding: 22px 22px; }
+.party-list { margin: 0 0 12px; padding-left: 20px; color: var(--text); }
+.party-list li { margin-bottom: 4px; }
+.dm-notes { border-color: rgb(178 109 242 / 0.4); background: linear-gradient(180deg, rgb(178 109 242 / 0.08), transparent 160px), var(--surface); }
+
+/* Entry cards */
+.entry-list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.entry-card .item-tags { justify-content: flex-start; }
+.status-pill, .fight-chip, .secret-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px;
+  font: 600 11.5px/1.4 var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase;
+  border: 1px solid var(--line-strong); color: var(--text-soft);
+}
+.fight-chip .icon, .secret-chip .icon { width: 13px; height: 13px; }
+.status-planned { color: var(--gold-hi); border-color: rgb(244 196 81 / 0.5); }
+.status-played { color: #8fe5ad; border-color: rgb(63 191 106 / 0.5); }
+.attitude-friendly { color: #8fe5ad; border-color: rgb(63 191 106 / 0.5); }
+.attitude-neutral { color: var(--text-soft); }
+.attitude-hostile { color: #ff9184; border-color: rgb(255 98 82 / 0.5); }
+.secret-chip { color: #d3b0ff; border-color: rgb(178 109 242 / 0.5); text-transform: none; letter-spacing: 0.01em; }
+.card-quote { font-size: 13px; color: var(--text-soft); font-style: italic; }
+
+/* Fight difficulty: the same colors everywhere */
+.fight-trivial, .fight-low { --fight: #8db7ff; }
+.fight-moderate { --fight: var(--green); }
+.fight-high { --fight: var(--amber); }
+.fight-deadly { --fight: var(--red); }
+.fight-chip { color: color-mix(in srgb, var(--fight) 70%, white); border-color: color-mix(in srgb, var(--fight) 60%, transparent); }
+
+/* Timeline tab: a line down the left, a dot for each event */
+.timeline { list-style: none; margin: 18px 0 0; padding: 0 0 0 26px; position: relative; display: grid; gap: 14px; }
+.timeline::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(var(--gold), rgb(244 196 81 / 0.1)); }
+.timeline-event { position: relative; display: grid; gap: 6px; }
+.timeline-event::before {
+  content: ""; position: absolute; left: -24px; top: 4px; width: 12px; height: 12px; transform: rotate(45deg);
+  background: var(--bg); border: 2px solid var(--gold); box-shadow: 0 0 10px rgb(244 196 81 / 0.5);
+}
+.timeline-when { font: 600 12px var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+.timeline-card {
+  display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; text-decoration: none;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text-soft);
+  transition: border-color 0.2s, transform 0.2s var(--ease);
+}
+.timeline-card:hover { color: var(--text-soft); border-color: rgb(255 215 106 / 0.45); transform: translateX(2px); }
+.timeline-card strong { font-family: var(--font-book); font-size: 19px; color: #fff; }
+
+/* Entry and campaign forms */
+.wrap-row { flex-wrap: wrap; }
+.wrap-row .field { flex: 1 1 180px; }
+.field.tiny { flex: 0 0 96px; }
+.encounter-box, .treasure-box { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line-strong); }
+.encounter-box > .label, .treasure-box > .label { margin: 0 0 4px; }
+.monster-row { display: flex; gap: 10px; align-items: end; margin-top: 10px; }
+.secret-card { border-color: rgb(178 109 242 / 0.4); background: linear-gradient(180deg, rgb(178 109 242 / 0.07), transparent 160px), var(--surface); }
+.secret-card legend { display: inline-flex; align-items: center; gap: 8px; }
+.secret-card legend .icon { width: 18px; height: 18px; color: #d3b0ff; }
+.form-head .eyebrow a { color: inherit; text-decoration: none; }
+.form-head .eyebrow a:hover { color: var(--gold-hi); }
+
+/* The lore page: a parchment page, like the stat blocks */
+.lore-facts { display: grid; gap: 0; margin: 0 0 14px; border-top: 1px solid var(--paper-line); }
+.lore-facts > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; padding: 7px 2px; border-bottom: 1px solid var(--paper-line); }
+.lore-facts dt { font: 600 11px/1.9 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: #7a6142; }
+.lore-facts dd { margin: 0; }
+.lore-heading {
+  margin: 18px 0 6px; font-family: var(--font-display); font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--rarity-ink);
+}
+.lore-pitch { font-style: italic; font-size: 20px; }
+.lore-link { color: var(--paper-head); font-weight: 600; text-decoration: underline; text-decoration-color: rgb(27 42 94 / 0.35); text-underline-offset: 3px; }
+.lore-link:hover { color: #3150b0; text-decoration-color: currentColor; }
+.lore-missing { border-bottom: 1px dotted #a0805a; color: var(--paper-soft); cursor: help; }
+.lore-list { margin: 0 0 8px; padding-left: 22px; }
+.lore-list li { margin-bottom: 3px; }
+.lore-list small { font-family: var(--font-ui); font-size: 12px; color: #7a6142; }
+.lore-table { width: 100%; border-collapse: collapse; font-size: 16.5px; }
+.lore-table th { text-align: left; font: 600 11px var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: #7a6142; padding: 4px 6px; border-bottom: 1px solid var(--paper-line); }
+.lore-table td { padding: 5px 6px; border-bottom: 1px solid rgb(124 88 42 / 0.18); }
+.lore-table td:not(:first-child), .lore-table th:not(:first-child) { text-align: right; white-space: nowrap; }
+.fight-meter {
+  margin: 12px 0 4px; padding: 10px 14px; border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--fight) 55%, #7a6142); border-left-width: 5px;
+  background: color-mix(in srgb, var(--fight) 12%, transparent);
+}
+.fight-meter p { margin: 0; }
+.fight-verdict strong { color: color-mix(in srgb, var(--fight) 55%, #1a0f05); font-family: var(--font-display); letter-spacing: 0.04em; }
+.fight-budget { font-size: 15px; color: var(--paper-soft); }
+.lore-secret {
+  margin-top: 18px; padding: 12px 14px 4px; border-radius: 3px;
+  background: rgb(80 40 120 / 0.08); border: 1px solid rgb(80 40 120 / 0.3); border-left: 4px solid #5e3592;
+}
+.lore-secret-label {
+  margin: 0 0 6px; font: 700 11px var(--font-ui); letter-spacing: 0.14em; text-transform: uppercase; color: #5e3592;
+}
+.dm-notes .lore-secret-label { color: #d3b0ff; }
+.lore-connections { margin-top: 10px; }
+
+@media (max-width: 960px) {
+  .campaign-layout { grid-template-columns: minmax(0, 1fr); }
+  .campaign-side { position: static; }
+  .count-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .campaign-hero .lead { font-size: 18px; }
+  .campaign-layout { margin-top: 16px; gap: 18px; }
+  .export-menu { flex: 1 1 100%; }
+  .export-menu summary { width: 100%; }
+  .export-menu-list { left: 0; right: 0; min-width: 0; }
+  .tab-head { flex-wrap: wrap; }
+  .tab-head .btn { width: 100%; }
+  .entry-list { grid-template-columns: minmax(0, 1fr); }
+  /* Tabs become a 3 x 2 grid so every section is visible without scrolling sideways.
+     The count tiles would repeat the same six links, so phones skip them. */
+  .campaign-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+  .campaign-tab { justify-content: center; gap: 6px; padding: 8px 6px; font-size: 13.5px; }
+  .count-tiles { display: none; }
+  .lore-facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .monster-row { flex-wrap: wrap; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .monster-row .field.grow { flex: 1 1 100%; }
+  .monster-row .field.small, .monster-row .field.tiny { flex: 1 1 0; }
+}
+
+/* Phones: the top bar gets a second row for Items / Creatures / Campaigns,
+   so all three fit next to the New and Help buttons without squeezing.
+   "display: contents" lets the links inside <nav> line up as if <nav> weren't there. */
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; row-gap: 8px; }
+  .topbar nav { display: contents; }
+  .topbar .brand { margin-right: auto; gap: 10px; min-width: 0; }
+  .topbar .brand-name { display: inline; font-size: 15px; letter-spacing: 0.03em; white-space: nowrap; }
+  .nav-sections {
+    order: 3; flex: 1 1 100%;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px;
+    border-radius: 14px; border: 1px solid var(--line); background: rgb(255 255 255 / 0.03);
+  }
+  .topbar .nav-sections a:not(.btn) { text-align: center; padding: 9px 4px; border-radius: 10px; }
+  .forge-switch { display: none; }  /* the row above already does this job on phones */
+}
+@media (max-width: 360px) { .topbar .brand-name { display: none; } }

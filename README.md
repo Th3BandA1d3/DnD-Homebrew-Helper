@@ -1,6 +1,6 @@
 # Homebrew Helper
 
-Turn your homebrew D&D items and creatures into balanced, table-ready stat blocks.
+Turn your homebrew D&D items and creatures into balanced, table-ready stat blocks, and keep your campaign in one place.
 
 **Use it now: https://th3banda1d3.github.io/DnD-Homebrew-Helper/** (works on phones too, and you can add it to your
 home screen).
@@ -51,6 +51,7 @@ site/                  The whole website. GitHub Pages publishes this folder as-
   index.html           The page shell: top bar, phone bar, footer.
   app.js               Draws each page, saves items, handles buttons. Start reading here.
   creatures.js         The creature pages: list, templates, builder (works like app.js).
+  campaigns.js         The campaign notebook pages: list, tabs, entry editor, downloads.
   ui.js                Helpers both builders share: icons, toast, downloads, the phone bar.
   style.css            The look, including the phone layout.
   js/
@@ -75,6 +76,13 @@ site/                  The whole website. GitHub Pages publishes this folder as-
       statblock.js     2014 and 2024 stat block wording, HTML, Markdown and text.
       starters.js      Six original starter creatures, each tuned to fit its CR.
       suggest.js       "Suggest stats for this CR": typical AC, hit dice and damage for a CR.
+    campaigns/         The campaign notebook:
+      engine.js        Front door: make a campaign from a template, list summaries.
+      settings.js      The XP budget per character (SRD 5.2.1) and tone choices. Tune here.
+      model.js         Every kind of page (place, person, faction, session, event) as a list of fields.
+      check.js         "Game night check" and how hard a fight is for your party.
+      render.js        The parchment pages, [[Name]] links, and the Markdown binder / player handout.
+      starters.js      The example campaign (The Lanterns of Hollowmere) and a one-shot outline.
   icon.svg             The HH logo, drawn with shapes. icon-*.png are made from it.
   manifest.webmanifest Tells phones the app's name (Homebrew), icon, and colors.
 tests/                 Automated tests (run with `npm test`)
@@ -170,6 +178,13 @@ Pages > Source is set to **GitHub Actions**).
 - **Suggest stats for this CR:** pick a CR and the forge fills in a typical AC, hit dice, attack bonus and damage
   (with Undo). **Spellcasting:** pick the casting ability and list spells at will, 3/day and 1/day; the save DC
   and spell attack bonus are worked out, and the entry is worded for 2014 (a trait) or 2024 (an action).
+
+- **Campaign notebook** (new): pages for places, people, factions, sessions and a timeline, all linked together.
+  Pick a place in a dropdown, or write `[[Name]]` in any text to link to another page; each page lists what
+  connects to it. Every page has a private **DM secret** box. Sessions have a strong start, scenes, a fight
+  (pick creatures you made, or any monster and its CR) and treasure (link items you made). The fight shows how hard
+  it is for your party using the XP budget from SRD 5.2.1. A **Game night check** lists what a first session still
+  needs. Download a **DM binder** (with secrets) or a **player handout** (no secrets) as Markdown.
 
 **Defaults we picked (easy to change):** new items start in 2024 rules, the checker is gentle (mostly warnings and
 tips), and mundane gear is included.

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Homebrew Helper</title>
-  <meta name="description" content="Turn homebrew D&amp;D items and creatures into balanced, table-ready stat blocks. Free, runs in your browser.">
+  <meta name="description" content="Turn homebrew D&amp;D items and creatures into balanced, table-ready stat blocks, and plan your campaign. Free, runs in your browser.">
   <!-- These lines let phones treat the site like an app: a home-screen icon,
        a colored status bar, and its own window without the browser's address bar. -->
   <meta name="theme-color" content="#0a1430">
@@ -18,9 +18,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cinzel+Decorative:wght@700&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=0.3.1">
+  <link rel="stylesheet" href="style.css?v=0.4.0">
   <!-- type="module" lets app.js load the other files in js/ with "import". -->
-  <script type="module" src="app.js?v=0.3.1"></script>
+  <script type="module" src="app.js?v=0.4.0"></script>
   <!-- A safety net. If the app hasn't drawn a page after a few seconds (or something breaks
        while it starts), swap the loading screen for a short message and a Reload button.
        Reload adds ?r=<time> to the address, which makes the browser fetch fresh files
@@ -35,7 +35,7 @@
         box.dataset.problem = "1";
         box.innerHTML = '<img class="loading-mark" src="icon.svg" alt="" width="72" height="72">' +
           '<h1>The forge needs a fresh start</h1>' +
-          '<p class="lead">Your device may be holding an older copy of the app. Reloading fetches the newest one. Your saved items and creatures stay safe.</p>' +
+          '<p class="lead">Your device may be holding an older copy of the app. Reloading fetches the newest one. Your saved items, creatures and campaigns stay safe.</p>' +
           '<p><button type="button" class="btn btn-lg" id="hard-reload">Reload Homebrew Helper</button></p>';
         document.getElementById("hard-reload").addEventListener("click", function () {
           location.href = location.pathname + "?r=" + Date.now() + location.hash;
@@ -54,14 +54,18 @@
       <span class="brand-name">Homebrew Helper</span>
     </a>
     <nav>
-      <a href="#/">Items</a>
-      <a href="#/creatures">Creatures</a>
+      <!-- The three parts of the app. On phones, CSS moves these to their own row. -->
+      <span class="nav-sections">
+        <a href="#/">Items</a>
+        <a href="#/creatures">Creatures</a>
+        <a href="#/campaigns">Campaigns</a>
+      </span>
       <a href="#/new" class="btn btn-small" id="nav-new">New<span class="nav-new-long nav-new-what">item</span></a>
       <a href="#/about"><span class="nav-long">How it works</span><span class="nav-short">Help</span></a>
     </nav>
   </header>
 
-  <!-- app.js draws each page (home, builder, about) inside <main>. -->
+  <!-- app.js draws each page (home, builder, about) inside <main>. campaigns.js and creatures.js draw theirs here too. -->
   <main id="app" class="page">
     <section class="loading" aria-live="polite">
       <img class="loading-mark" src="icon.svg" alt="" width="72" height="72">
@@ -86,7 +90,7 @@
   <div id="toast" class="toast" role="status" hidden></div>
 
   <footer class="footer">
-    <p>Built for beginner DMs. Your items and creatures are saved on this device only.</p>
+    <p>Built for beginner DMs. Your items, creatures and campaigns are saved on this device only.</p>
     <p>Rules reference: SRD 5.1 and SRD 5.2.1 by Wizards of the Coast, CC-BY 4.0. <a href="#/about">Credits</a></p>
   </footer>
 </body>
