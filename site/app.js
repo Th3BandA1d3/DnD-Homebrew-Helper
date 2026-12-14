@@ -15,6 +15,7 @@ import { SPELL_ROWS, cleanItem, itemFromForm } from "./js/forms.js";
 import { exportItem, preview, starterItem, summaries } from "./js/engine.js";
 import { CATEGORY_ICON, download, esc, forgeSwitch, icon, newId, setMobileTab, setPage, setSaveTarget, toast } from "./ui.js";
 import { showCreatureBuilder, showCreatureHome, showCreatureNotFound } from "./creatures.js";
+import { createCampaign, showCampaign, showCampaignDetails, showCampaignHome, showEntry } from "./campaigns.js";
 
 const STORE_KEY = "homebrew-helper.items"; // where items live in the browser's storage
 
@@ -45,6 +46,7 @@ const app = document.getElementById("app");
 //   #/creatures        the creature home (see creatures.js)
 //   #/creatures/new?starter=beast   a new creature from a template
 //   #/creature/abc123  a saved creature
+//   #/campaigns        the campaign notebook (see campaigns.js for its pages)
 // Using # means GitHub Pages only ever serves one file: index.html.
 // ---------------------------------------------------------------------------
 
@@ -67,6 +69,17 @@ function route() {
     if (!showCreatureBuilder(decodeURIComponent(path.slice(10)))) showCreatureNotFound();
   } else if (path === "/creatures") {
     showCreatureHome();
+  } else if (path === "/campaigns") {
+    showCampaignHome();
+  } else if (path === "/campaigns/new") {
+    createCampaign(params.get("starter") || "", params.get("edition") || "2024");
+  } else if (path.startsWith("/campaign/")) {
+    // /campaign/ID, /campaign/ID/details, /campaign/ID/new/TYPE or /campaign/ID/entry/ENTRY_ID
+    const [id, page, extra] = path.slice(10).split("/").map(decodeURIComponent);
+    if (page === "details") showCampaignDetails(id);
+    else if (page === "new") showEntry(id, "", extra);
+    else if (page === "entry") showEntry(id, extra);
+    else showCampaign(id, params.get("tab") || "overview");
   } else if (path === "/about") {
     showAbout();
   } else {
@@ -535,16 +548,24 @@ function showAbout() {
         <tbody>${CR.CR_TABLE.map((r) => `<tr><td>${r.cr}</td><td>${r.xp.toLocaleString("en-US")}</td><td>+${r.pb}</td><td>${r.ac}</td><td>${r.hp[0]}–${r.hp[1]}</td><td>+${r.atk}</td><td>${r.dpr[0]}–${r.dpr[1]}</td><td>${r.dc}</td></tr>`).join("")}</tbody></table></div>
       <p class="hint">These numbers live in <code>site/js/creatures/settings.js</code>, so they can be tuned after playtesting.</p>
     </article>
+    <article class="panel">
+      <h2 class="panel-title">Campaigns and fight difficulty</h2>
+      <p>The campaign notebook keeps your places, people, factions, sessions and history together. Write
+        <code>[[Name]]</code> in any text box to link to another page.</p>
+      <p>When a session has a fight, the monsters' XP is added up and compared with your party's budget
+        (from the rules in SRD 5.2.1): <strong>Low</strong>, <strong>Moderate</strong> or <strong>High</strong>.
+        Anything far past High is flagged as one that could wipe out the party.</p>
+    </article>
     <article class="panel about-credits">
       <h2 class="panel-title">Credits</h2>
       <p>This app references rules from the System Reference Document 5.1 and 5.2.1 by Wizards of the Coast LLC,
         available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>, licensed under the
         <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.
         Homebrew Helper is unofficial fan content, not approved or endorsed by Wizards of the Coast.
-        Items and creatures you create belong to you.</p>
+        Items, creatures and campaigns you create belong to you.</p>
     </article>
   </div>
-  <p class="about-cta"><a class="btn btn-lg" href="#/new">${icon("sparkle")} Forge a new item</a> <a class="btn btn-outline btn-lg" href="#/creatures/new">${icon("claw")} Forge a creature</a></p>`;
+  <p class="about-cta"><a class="btn btn-lg" href="#/new">${icon("sparkle")} Forge a new item</a> <a class="btn btn-outline btn-lg" href="#/creatures/new">${icon("claw")} Forge a creature</a> <a class="btn btn-outline btn-lg" href="#/campaigns">${icon("map")} Plan a campaign</a></p>`;
 }
 
 function showNotFound() {
