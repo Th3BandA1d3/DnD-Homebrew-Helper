@@ -18,9 +18,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cinzel+Decorative:wght@700&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=0.4.0">
+  <link rel="stylesheet" href="style.css?v=0.4.1">
   <!-- type="module" lets app.js load the other files in js/ with "import". -->
-  <script type="module" src="app.js?v=0.4.0"></script>
+  <script type="module" src="app.js?v=0.4.1"></script>
   <!-- A safety net. If the app hasn't drawn a page after a few seconds (or something breaks
        while it starts), swap the loading screen for a short message and a Reload button.
        Reload adds ?r=<time> to the address, which makes the browser fetch fresh files
@@ -44,6 +44,31 @@
       window.addEventListener("error", function () { setTimeout(showProblem, 300); });
       window.addEventListener("unhandledrejection", function () { setTimeout(showProblem, 300); });
       window.addEventListener("load", function () { setTimeout(showProblem, 6000); });
+    })();
+  </script>
+  <!-- Update check. Phones (and home-screen apps) can keep showing a saved copy of this page
+       for a while after an update. So: ask the server which version is newest (version.json,
+       never from the saved copy), and if it's newer than this page, reload once with a fresh
+       address. It runs when the app opens and when you come back to it, but never while
+       you're in a builder, so nothing you're typing is lost. -->
+  <script>
+    (function () {
+      var APP_VERSION = "0.4.1"; // keep the same as version.json and package.json (a test checks)
+      function check() {
+        if (document.body && document.body.dataset.page === "builder") return;
+        fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (latest) {
+            if (!latest || !latest.version || latest.version === APP_VERSION) return;
+            var key = "homebrew-reloaded-for-" + latest.version;
+            if (sessionStorage.getItem(key)) return; // only try once, so it can never loop
+            sessionStorage.setItem(key, "1");
+            location.replace(location.pathname + "?r=" + Date.now() + location.hash);
+          })
+          .catch(function () {}); // offline: just keep using this copy
+      }
+      check();
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
     })();
   </script>
 </head>
